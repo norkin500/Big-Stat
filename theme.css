@@ -1,0 +1,990 @@
+/* =====================================================
+   ТЕМА / ДИЗАЙН. Всё оформление приложения только здесь.
+   Хотите поменять цвет, размер, скругление — меняйте
+   переменные в блоке :root ниже.
+   ===================================================== */
+
+:root {
+    /* --- Шаг 3А: новые цвета и размеры --- */
+  --color-hit: #30d158;
+  --color-miss: #ff453a;
+  --color-card-bg: #111111;
+  --color-card-selected: #30d158;
+  --modal-backdrop: rgba(0, 0, 0, 0.75);
+  --font-size-input: 16px;
+  --font-size-num: 20px;
+  --font-size-log: 13px;
+  --font-size-board-name: 16px;
+  --font-size-board-score: 34px;
+  --clock-font-size: 30px;
+  --btn-fixed-width: 56px;
+    --round-size: 72px;
+  --font-size-round: 17px;
+  /* --- Цвета --- */
+  --color-bg: #000000;
+  --color-surface: #0d0d0d;
+  --color-border: #2a2a2a;
+  --color-text: #ececec;
+  --color-text-dim: #8a8a8a;
+  --color-accent: #ff9f0a;
+
+  /* --- Корт --- */
+  --color-court-bg: #000000;
+  --color-court-line: #8c8c8c;
+  --color-court-block: #8c8c8c;
+  --color-shot-dot: #ff9f0a;
+  --court-line-width: 5px;
+  --court-dash: 18px 16px;
+  --shot-dot-radius: 14px;
+  --court-aspect: 1560 / 1460;
+
+  /* --- Шрифты --- */
+  --font-main: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-size-base: 15px;
+  --font-size-title: 17px;
+  --font-weight-title: 600;
+
+  /* --- Размеры и отступы --- */
+  --space-sm: 8px;
+  --space-md: 14px;
+  --space-lg: 20px;
+  --radius-md: 10px;
+  --topbar-height: 44px;
+  --lang-button-width: 44px;
+  --lang-button-height: 30px;
+
+  /* --- Кнопки и состояния --- */
+  --btn-height: 44px;
+  --color-btn-bg: #1c1c1e;
+  --color-btn-active-bg: #2c2c2e;
+  --color-warning: #ff453a;
+  --color-timer-running: #30d158;
+  --card-small-height: 60px;
+  --font-size-stats: 13px;
+  --stats-cell-pad: 6px 8px;
+  --shot-mark-radius: 16px;
+  --shot-cross-width: 6px;
+  --btn-small-height: 36px;
+  --btn-big-height: 64px;
+  --team-card-width: 80%;
+  --team-logo-size: 72px;
+}
+
+/* ---------- Основа ---------- */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: var(--font-size-base);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- Верхняя панель ---------- */
+.topbar {
+  flex: 0 0 var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar__title {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+}
+
+/* ---------- Переключатель языка ---------- */
+.lang-switch { display: flex; gap: var(--space-sm); }
+
+.lang-btn {
+  width: var(--lang-button-width);
+  height: var(--lang-button-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-dim);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+}
+
+.lang-btn--active {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+
+/* ---------- Корт ---------- */
+.court-box {
+  flex: 0 0 auto;
+  height: 100%;
+  aspect-ratio: var(--court-aspect);
+  background: var(--color-court-bg);
+}
+
+.court-svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+
+.court-line {
+  fill: none;
+  stroke: var(--color-court-line);
+  stroke-width: var(--court-line-width);
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.court-line--dashed { stroke-dasharray: var(--court-dash); }
+
+.court-block { fill: var(--color-court-block); stroke: none; }
+
+.shot-dot {
+  fill: var(--color-shot-dot);
+}
+
+/* ---------- Просьба повернуть телефон ---------- */
+.rotate-warning {
+  display: none;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  text-align: center;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-title);
+  z-index: 100;
+}
+
+@media (orientation: portrait) {
+  .rotate-warning { display: flex; }
+}
+
+
+/* =====================================================
+   ШАГ 3А: экраны, карточки, игра, окна
+   ===================================================== */
+
+.screens { flex: 1 1 auto; min-height: 0; display: flex; }
+.screen { display: none; flex: 1 1 auto; min-width: 0; min-height: 0; padding: var(--space-sm) var(--space-md); }
+.screen--active { display: flex; }
+body.is-game .topbar { display: none; }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  background: var(--color-bg);
+  padding: var(--space-sm) var(--space-md);
+  padding-left: max(var(--space-md), env(safe-area-inset-left));
+  padding-right: max(var(--space-md), env(safe-area-inset-right));
+  padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom));
+}
+.overlay[hidden] { display: none; }
+
+/* ---------- Кнопки (основа) ---------- */
+button { -webkit-appearance: none; appearance: none; }
+
+.btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--btn-height);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-btn-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  touch-action: manipulation;
+}
+.btn:active { background: var(--color-btn-active-bg); }
+.btn:disabled { opacity: 0.35; }
+.btn--active { border-color: var(--color-accent); }
+.btn-row { flex: 0 0 auto; display: flex; gap: var(--space-sm); }
+.hint { margin: 0; color: var(--color-text-dim); font-size: var(--font-size-log); }
+
+/* ---------- Дополнения к кнопкам ---------- */
+.btn--primary { flex: 0 0 auto; border-color: var(--color-hit); }
+.btn--danger { color: var(--color-warning); }
+.btn--pill { border-radius: var(--btn-height); }
+.btn--fixed { flex: 0 0 var(--btn-fixed-width); }
+
+/* ---------- Поля ввода ---------- */
+.field {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--btn-height);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-input);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.field--num { flex: 0 0 72px; text-align: center; }
+
+/* ---------- Экран состава ---------- */
+.setup { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.setup__head { display: flex; align-items: center; gap: var(--space-sm); }
+.setup__count { color: var(--color-text-dim); white-space: nowrap; }
+
+/* ---------- Карточки игроков ---------- */
+.cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-sm);
+  align-content: start;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 84px;
+  padding: var(--space-sm);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  touch-action: manipulation;
+}
+.card:active { background: var(--color-btn-active-bg); }
+.card--selected { border-color: var(--color-card-selected); }
+.card--add { border-style: dashed; color: var(--color-text-dim); }
+.card--opp { border-color: var(--color-accent); }
+.card__num { font-size: var(--font-size-num); font-weight: 700; }
+.card__name { white-space: pre-line; text-align: center; line-height: 1.15; }
+
+/* ---------- Всплывающие окна ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--modal-backdrop);
+}
+.modal__box {
+  width: min(560px, 92%);
+  max-height: 92%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.modal__title { font-size: var(--font-size-title); font-weight: var(--font-weight-title); }
+.modal__row { display: flex; gap: var(--space-sm); }
+
+/* ---------- Экран игры ---------- */
+.g {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+.g__left, .g__right, .g__center { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.shots, .acts {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.round {
+  width: var(--round-size);
+  height: var(--round-size);
+  justify-self: center;
+  align-self: center;
+  padding: 0;
+  border: 2px solid var(--color-text-dim);
+  border-radius: 50%;
+  background: var(--color-btn-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-round);
+  line-height: 1.1;
+  white-space: pre-line;
+  touch-action: manipulation;
+}
+.round:active { background: var(--color-btn-active-bg); }
+.round:disabled { opacity: 0.35; }
+.round--hit { border-color: var(--color-hit); }
+.round--miss { border-color: var(--color-miss); }
+
+.board { flex: 0 0 auto; }
+.board__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+.board__name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-board-name); font-weight: 600; }
+.board__fouls { color: var(--color-text-dim); font-size: var(--font-size-log); white-space: nowrap; }
+.board__fouls--bonus { color: var(--color-warning); font-weight: 700; }
+.board__score { font-size: var(--font-size-board-score); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+.log {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  text-align: center;
+  font-size: var(--font-size-log);
+  line-height: 1.25;
+}
+.log__head--hit { color: var(--color-hit); }
+.log__head--miss { color: var(--color-miss); }
+.log__dim { color: var(--color-text-dim); }
+
+.clock-row { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-sm); }
+.clock {
+  flex: 1 1 0;
+  height: var(--btn-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--clock-font-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+.clock.timer--running { color: var(--color-timer-running); }
+
+/* ---------- Цепочка действия (карточки, корт) ---------- */
+.flow { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--space-md); }
+.flow__title { text-align: center; font-size: var(--font-size-title); font-weight: var(--font-weight-title); }
+.flow__cancel { flex: 0 0 auto; align-self: center; width: 200px; }
+.flow--court { flex-direction: row; align-items: stretch; justify-content: flex-start; }
+.flow__side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--space-sm); }
+.cards.cards--flow { flex: 0 0 auto; }
+.flow__side .btn { flex: 0 0 auto; }
+
+
+/* Размер круглых кнопок зависит от высоты экрана телефона */
+@media (max-height: 340px) { :root { --round-size: 62px; --font-size-round: 14px; } }
+@media (max-height: 300px) { :root { --round-size: 52px; --font-size-round: 12px; } }
+@media (min-height: 380px) { :root { --round-size: 84px; } }
+
+
+/* ---------- Окно замены ---------- */
+.flow--sub { flex-direction: row; align-items: stretch; justify-content: flex-start; }
+.flow__col { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.flow__col--narrow { flex: 0 0 110px; justify-content: center; }
+.flow__col .flow__title { flex: 0 0 auto; }
+.card--small { min-height: var(--card-small-height); }
+.flow--sub .cards { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+
+
+/* ---------- Экран статистики ---------- */
+.flow--stats { justify-content: flex-start; }
+.stats__head { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-sm); }
+.stats__head .flow__title { flex: 1 1 auto; text-align: left; }
+.stats { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.stats__table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--font-size-stats); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats__table th, .stats__table td { padding: var(--stats-cell-pad); text-align: center; border-bottom: 1px solid var(--color-border); }
+.stats__table th { position: sticky; top: 0; background: var(--color-bg); color: var(--color-text-dim); font-weight: 600; z-index: 1; }
+.stats__table .stats__player { text-align: left; position: sticky; left: 0; background: var(--color-bg); z-index: 2; }
+.stats__total td { font-weight: 700; }
+.stats__pos { color: var(--color-hit); }
+.stats__neg { color: var(--color-miss); }
+
+
+/* ---------- Карта бросков ---------- */
+.shot-made { fill: var(--color-hit); fill-opacity: 0.85; stroke: none; }
+.shot-miss { fill: none; stroke: var(--color-miss); stroke-width: var(--shot-cross-width); stroke-linecap: round; }
+.btn--auto { flex: 0 0 auto; }
+.btn--sm { height: var(--btn-small-height); padding: 0 var(--space-sm); }
+.flow--map .flow__side { overflow-y: auto; justify-content: flex-start; }
+.flow--map .btn-row .btn { flex: 1 1 0; }
+.map__label { flex: 0 0 auto; text-align: center; font-weight: var(--font-weight-title); padding: 6px var(--space-sm); border: 2px solid var(--color-text-dim); border-radius: var(--radius-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map__label--opp { border-color: var(--color-accent); color: var(--color-accent); }
+.map__summary { flex: 0 0 auto; text-align: center; color: var(--color-text-dim); font-size: var(--font-size-log); }
+.stats__row--tap { cursor: pointer; }
+.stats__row--tap:active td { background: var(--color-btn-active-bg); }
+
+
+/* ---------- Стартовое меню и команды ---------- */
+.menu { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.menu--home { align-items: center; justify-content: center; }
+.menu__buttons { width: min(420px, 80%); display: flex; flex-direction: column; gap: var(--space-md); }
+.btn--big { flex: 0 0 auto; height: var(--btn-big-height); border-radius: var(--btn-big-height); font-size: var(--font-size-title); }
+.menu__head { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-sm); }
+.menu__title { flex: 1 1 auto; min-width: 0; text-align: center; font-size: var(--font-size-title); font-weight: var(--font-weight-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu__spacer { flex: 0 0 var(--btn-fixed-width); }
+
+.team-row { flex: 1 1 auto; min-height: 0; display: flex; gap: var(--space-md); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.team-card { flex: 0 0 var(--team-card-width); scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; gap: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.team-card--pick:active { background: var(--color-btn-active-bg); }
+.team-card__top { display: flex; align-items: center; gap: var(--space-md); }
+.team-card__logo { flex: 0 0 var(--team-logo-size); width: var(--team-logo-size); height: var(--team-logo-size); display: flex; align-items: center; justify-content: center; border: 2px solid var(--color-accent); border-radius: 50%; background: var(--color-btn-bg); font-size: var(--font-size-num); font-weight: 700; }
+.team-card__info { flex: 1 1 auto; min-width: 0; }
+.team-card__name { font-size: var(--font-size-title); font-weight: var(--font-weight-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-card__sub { color: var(--color-text-dim); font-size: var(--font-size-log); }
+
+.setup__opts { flex: 0 0 auto; display: flex; gap: var(--space-sm); overflow-x: auto; }
+.setup__opts .btn { white-space: nowrap; }
+
+/* ---------- Шаг 5А-3: игры и сводка матча ---------- */
+:root {
+  --font-size-tile-value: 32px;
+  --tile-min-width: 120px;
+  --font-size-game-title: 18px;
+  --game-row-pad: 12px;
+}
+.team-card__record { font-size: var(--font-size-num); font-weight: 700; }
+
+.games { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.game-row { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--game-row-pad) var(--space-sm); border: 0; border-bottom: 1px solid var(--color-border); background: transparent; color: var(--color-text); font-family: inherit; text-align: left; touch-action: manipulation; }
+.game-row:active { background: var(--color-btn-active-bg); }
+.game-row__info { flex: 1 1 auto; min-width: 0; }
+.game-row__arrow { color: var(--color-text-dim); font-size: var(--font-size-num); }
+
+.game-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); font-size: var(--font-size-game-title); font-weight: var(--font-weight-title); }
+.game-title__score--win { color: var(--color-hit); }
+.game-title__score--loss { color: var(--color-miss); }
+.game-title__score--dim { color: var(--color-text-dim); }
+.game-title__live { color: var(--color-accent); }
+
+.match { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-md); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile-min-width), 1fr)); gap: var(--space-md); }
+.tile { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--space-sm); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text); font-family: inherit; }
+.tile--tap:active { background: var(--color-btn-active-bg); }
+.tile__value { font-size: var(--font-size-tile-value); font-weight: 700; font-style: italic; font-variant-numeric: tabular-nums; }
+.tile__label { color: var(--color-text-dim); font-size: var(--font-size-log); }
+
+/* ---------- Шаг 5А-3 Б: матчап и разбивка по периодам ---------- */
+:root {
+  --mt-value-width: 120px;
+  --mt-bar-height: 8px;
+  --metric-columns: 4;
+}
+.mt { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--color-border); }
+.mt__title { font-size: var(--font-size-game-title); font-weight: var(--font-weight-title); }
+.mt__sub { color: var(--color-text-dim); font-size: var(--font-size-log); }
+.mt__names { display: flex; justify-content: space-between; gap: var(--space-md); font-weight: var(--font-weight-title); }
+.mt__name--us { color: var(--color-hit); }
+.mt__name--opp { color: var(--color-miss); }
+.mt__row { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mt__label { color: var(--color-text-dim); font-size: var(--font-size-log); }
+.mt__line { width: 100%; display: grid; grid-template-columns: var(--mt-value-width) 1fr var(--mt-value-width); align-items: center; gap: var(--space-md); }
+.mt__val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt__val--us { text-align: right; }
+.mt__val--opp { text-align: left; }
+.mt__bar { display: flex; gap: 2px; height: var(--mt-bar-height); border-radius: var(--mt-bar-height); overflow: hidden; background: var(--color-border); }
+.mt__seg { flex: 1 1 0; min-width: 0; }
+.mt__seg--us { background: var(--color-hit); }
+.mt__seg--opp { background: var(--color-miss); }
+.mt__table { overflow-x: auto; }
+.stats__table .mt__metric { color: var(--color-text); text-decoration: underline; cursor: pointer; }
+.stats__table .mt__total { font-weight: 700; }
+.mt__subrow td:first-child { padding-left: var(--space-lg); color: var(--color-text-dim); }
+.metric-list { display: grid; grid-template-columns: repeat(var(--metric-columns), 1fr); gap: var(--space-sm); }
+
+/* ---------- Шаг 5А-3 В1: график «Ход игры» ---------- */
+:root {
+  --tl-font-size: 22px;
+  --tl-line-width: 4px;
+  --tl-grid-width: 1px;
+  --tl-dot-radius: 6px;
+}
+.tl-svg { display: block; width: 100%; height: auto; }
+.tl-grid { stroke: var(--color-border); stroke-width: var(--tl-grid-width); }
+.tl-zero { stroke: var(--color-text-dim); stroke-width: calc(var(--tl-grid-width) * 2); }
+.tl-ylabel { fill: var(--color-text-dim); font-size: var(--tl-font-size); text-anchor: end; font-family: inherit; }
+.tl-qline { stroke: var(--color-text-dim); stroke-width: var(--tl-grid-width); }
+.tl-qlabel { fill: var(--color-text); font-size: var(--tl-font-size); text-anchor: middle; font-family: inherit; }
+.tl-line, .tl-diff { fill: none; stroke-width: var(--tl-line-width); stroke-linejoin: round; stroke-linecap: round; }
+.tl-line--us, .tl-diff--up { stroke: var(--color-hit); }
+.tl-line--opp, .tl-diff--down { stroke: var(--color-miss); }
+.tl-dot--us { fill: var(--color-hit); }
+.tl-dot--opp { fill: var(--color-miss); }
+.tl-mark { fill: none; stroke-width: var(--tl-grid-width); }
+.tl-mark--up { stroke: var(--color-hit); }
+.tl-mark--down { stroke: var(--color-miss); }
+.tl-marktext { font-size: var(--tl-font-size); text-anchor: middle; font-weight: 700; font-family: inherit; }
+.tl-marktext--up { fill: var(--color-hit); }
+.tl-marktext--down { fill: var(--color-miss); }
+
+/* ---------- Шаг 5А-3 В2: две карты бросков в сводке ---------- */
+:root {
+  --shotmap-mark-radius: 30px;
+  --shotmap-cross-width: 10px;
+  --shotmap-line-width: 9px;
+  --shotmap-filters-width: 360px;
+}
+.shotmap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+.shotmap__col { min-width: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.shotmap__filters { width: min(var(--shotmap-filters-width), 100%); }
+.shotmap .court-box { height: auto; width: 100%; }
+.shotmap .court-line { stroke-width: var(--shotmap-line-width); }
+.shotmap .shot-miss { stroke-width: var(--shotmap-cross-width); }
+.map__label--btn { background: transparent; color: var(--color-text); font-family: inherit; font-size: var(--font-size-base); }
+
+/* ---------- Шаг 5А-3 Г1: журнал матча (полный экран) ---------- */
+:root {
+  --jr-time-width: 84px;
+  --jr-score-width: 72px;
+}
+.jr-filters { flex: 0 0 auto; }
+.jr-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.jr-item { border-bottom: 1px solid var(--color-border); }
+.jr-row { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-sm); border: 0; background: transparent; color: var(--color-text); font-family: inherit; text-align: left; touch-action: manipulation; }
+button.jr-row:active, .jr-row--open { background: var(--color-btn-active-bg); }
+.jr-row--static { color: var(--color-text-dim); }
+.jr-time { flex: 0 0 var(--jr-time-width); color: var(--color-text-dim); font-variant-numeric: tabular-nums; }
+.jr-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.jr-head { font-weight: var(--font-weight-title); }
+.jr-head--hit { color: var(--color-hit); }
+.jr-head--miss { color: var(--color-miss); }
+.jr-score { flex: 0 0 var(--jr-score-width); text-align: right; color: var(--color-text-dim); font-variant-numeric: tabular-nums; }
+.jr-edit { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-sm) var(--space-md); }
+.jr-edit__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.jr-edit__label { flex: 0 0 var(--jr-time-width); color: var(--color-text-dim); }
+
+/* ---------- Меню без шапки: язык и крупные размеры ---------- */
+/* Размеры меню (главный экран, команды, состав, игры, сводка, журнал, окна).
+   Рабочий экран игры этот блок не затрагивает. Меняйте числа здесь. */
+#screenMenu, #screenSetup, .modal {
+  --font-size-base: 17px;
+  --font-size-title: 20px;
+  --font-size-input: 18px;
+  --font-size-num: 23px;
+  --font-size-log: 15px;
+  --font-size-stats: 17px;
+  --stats-cell-pad: 10px 10px;
+  --btn-height: 52px;
+  --btn-small-height: 42px;
+  --btn-big-height: 72px;
+  --btn-fixed-width: 64px;
+  --team-logo-size: 84px;
+  --space-sm: 10px;
+  --space-md: 16px;
+  --font-size-game-title: 21px;
+  --font-size-tile-value: 36px;
+  --tile-min-width: 130px;
+  --mt-value-width: 135px;
+  --jr-time-width: 96px;
+  --jr-score-width: 80px;
+  font-size: var(--font-size-base);
+}
+
+.menu--home { position: relative; }
+.menu__lang { position: absolute; top: var(--space-sm); right: var(--space-md); flex: 0 0 auto; padding: 0 var(--space-lg); }
+
+/* Шторка снизу (выбор языка) */
+.modal--sheet { align-items: flex-end; }
+.modal--sheet .modal__box { width: min(560px, 100%); border-bottom-left-radius: 0; border-bottom-right-radius: 0; animation: sheet-up 0.2s ease-out; }
+.lang-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+.lang-list .btn { flex: 0 0 auto; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* ---------- Иерархия размеров: главное / обычное / вспомогательное ---------- */
+/* Главное (строки, главные кнопки) крупно, вспомогательное (фильтры, язык) компактно. */
+:root {
+  --row-height: 72px;
+  --font-size-row: 21px;
+  --btn-key-height: 60px;
+  --btn-aux-height: 36px;
+  --font-size-aux: 15px;
+  --font-size-back: 28px;
+}
+
+/* Вспомогательные кнопки: компактные, по ширине содержимого */
+.jr-filters, .shotmap__filters { justify-content: flex-start; width: auto; }
+.jr-filters .btn, .shotmap__filters .btn, .setup__opts .btn { flex: 0 0 auto; height: var(--btn-aux-height); padding: 0 var(--space-md); font-size: var(--font-size-aux); }
+.menu__lang { height: var(--btn-aux-height); padding: 0 var(--space-md); font-size: var(--font-size-aux); }
+
+/* Главные кнопки в окне меню игры (раньше сжимались) */
+.modal__box > .btn { flex: 0 0 auto; height: var(--btn-key-height); }
+
+/* Главные строки: журнал и список игр */
+.jr-row { min-height: var(--row-height); font-size: var(--font-size-base); }
+.jr-head, .jr-score { font-size: var(--font-size-row); }
+.game-row { font-size: var(--font-size-base); }
+
+/* Значки в кнопках меню («‹», «+», «✎», корзина) */
+#screenMenu .btn--fixed, #screenSetup .btn--fixed { font-size: var(--font-size-back); }
+
+/* Сводка: значения матчапа крупнее */
+.mt__val { font-size: var(--font-size-title); }
+
+/* ---------- Изменить статистику: барабаны ---------- */
+:root {
+  --wheel-item-height: 48px;
+  --wheel-rows: 5;
+  --wheel-pad-rows: 2;
+  --wheel-fade: 28%;
+}
+.jr-head-right { display: flex; align-items: center; gap: var(--space-sm); }
+.jr-edit-info { flex: 0 0 auto; display: flex; justify-content: space-between; gap: var(--space-md); padding: 0 var(--space-sm); color: var(--color-text-dim); }
+.jr-edit-note { color: var(--color-warning); }
+.jr-wheels { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; gap: var(--space-md); }
+.jr-wheels .wheel:first-child { flex: 3 1 0; }
+.jr-wheels .wheel:last-child { flex: 2 1 0; }
+
+.wheel { position: relative; min-width: 0; height: calc(var(--wheel-item-height) * var(--wheel-rows)); }
+.wheel__band { position: absolute; left: 0; right: 0; top: 50%; height: var(--wheel-item-height); transform: translateY(-50%); border-radius: var(--radius-md); background: var(--color-btn-active-bg); pointer-events: none; }
+.wheel__scroll {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  padding: calc(var(--wheel-item-height) * var(--wheel-pad-rows)) 0;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--wheel-fade), #000 calc(100% - var(--wheel-fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--wheel-fade), #000 calc(100% - var(--wheel-fade)), transparent);
+}
+.wheel__scroll::-webkit-scrollbar { display: none; }
+.wheel__item { height: var(--wheel-item-height); display: flex; align-items: center; justify-content: center; scroll-snap-align: center; white-space: nowrap; font-size: var(--font-size-row); color: var(--color-text-dim); }
+.wheel__item[data-d="0"] { color: var(--color-text); }
+.wheel__item[data-d="1"] { opacity: 0.6; }
+.wheel__item[data-d="2"] { opacity: 0.3; }
+.wheel__item[data-d="3"] { opacity: 0.12; }
+
+
+/* ---------- Изменить матч (шаг Г2): полный экран ---------- */
+.ge-form { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; align-items: flex-start; gap: var(--space-md); padding-top: var(--space-sm); }
+.ge-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-md); }
+.ge-item { display: flex; flex-direction: column; gap: calc(var(--space-sm) / 2); }
+.ge-label { color: var(--color-text-dim); font-size: var(--font-size-aux); }
+.ge-item .field { flex: 0 0 auto; }
+.field[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; color-scheme: dark; }
+.ge-venue { display: flex; gap: var(--space-sm); }
+.ge-venue .btn { flex: 0 0 auto; height: var(--btn-aux-height); padding: 0 var(--space-md); font-size: var(--font-size-aux); }
+
+
+/* ---------- Игрок: № Имя Фамилия в одну строку ---------- */
+:root { --player-num-width: 84px; }
+.ge-form--row .ge-item { flex: 1 1 0; min-width: 0; }
+.ge-form--row .ge-item--num { flex: 0 0 var(--player-num-width); }
+.ge-item--num .field { text-align: center; }
+
+
+/* ---------- Иконки (icons.js): единый набор в стиле iOS ---------- */
+:root {
+  --icon-size: 26px;
+  --icon-stroke: 2;
+  --icon-size-text: 1.15em;
+}
+.icon { display: inline-block; flex: 0 0 auto; width: var(--icon-size); height: var(--icon-size); fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.icon-text { display: inline-flex; align-items: center; gap: 0.35em; }
+.icon-text + .icon-text { margin-left: 1.2em; }
+.icon-text .icon { width: var(--icon-size-text); height: var(--icon-size-text); }
+.card__num .icon { display: block; }
+
+
+/* ---------- Таблица статистики: сортировка и стартовая пятёрка ---------- */
+:root { --color-starter: var(--color-accent); }
+.stats__sortable { cursor: pointer; }
+.stats__table th.stats__sorted { color: var(--color-text); }
+.stats__table th .icon { width: 0.9em; height: 0.9em; margin-left: 0.15em; }
+.stats__table td.stats__starter { color: var(--color-starter); }
+
+
+/* ---------- Шторка экспорта: формат и кнопки «Отправить / Скачать» ---------- */
+.exp-row { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--btn-height); }
+.exp-row__name { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-base); }
+.exp-row .btn { flex: 0 0 auto; height: var(--btn-aux-height); padding: 0 var(--space-md); font-size: var(--font-size-aux); }
+
+
+.stats__pct { color: var(--color-text-dim); }
+
+/* ---------- PDF-отчёт (pdf.js): светлое оформление для печати ---------- */
+/* Размеры шрифтов, толщины линий и высота строки: в пунктах страницы A4 */
+:root {
+  --pdf-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --pdf-bg: #ffffff;
+  --pdf-text: #111111;
+  --pdf-dim: #6e6e73;
+  --pdf-line: #d2d2d7;
+  --pdf-us: #1e8e3e;
+  --pdf-opp: #d93025;
+  --pdf-starter: #c25e00;
+  --pdf-court-line: #8a8a8f;
+  --pdf-font-title: 18;
+  --pdf-font-score: 26;
+  --pdf-font-sub: 9.5;
+  --pdf-font-table: 7.5;
+  --pdf-font-head: 7;
+  --pdf-font-chart: 7;
+  --pdf-font-section: 9;
+  --pdf-row-height: 14;
+  --pdf-line-width: 0.5;
+  --pdf-chart-line-width: 1.3;
+  --pdf-court-line-width: 0.7;
+  --pdf-shot-line-width: 1;
+  --pdf-shot-radius: 17;
+  --pdf-jpeg-quality: 0.92;
+}
+
+
+/* ---------- Сезон (шаг 7а) ---------- */
+.season-cards { flex: 1 1 auto; min-height: 0; width: min(420px, 80%); align-self: center; display: flex; flex-direction: column; justify-content: center; gap: var(--space-md); }
+.season-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.jr-head-right .btn--sm { flex: 0 0 auto; white-space: nowrap; padding: 0 var(--space-md); }
+
+
+/* ---------- Рейтинг сочетаний (шаг 7б) ---------- */
+:root {
+  --ln-row-height: 56px;
+  --ln-time-width: 72px;
+  --ln-value-width: 96px;
+  --ln-names-size: 16px;
+}
+.ln-controls { flex: 0 0 auto; display: flex; gap: var(--space-sm); overflow-x: auto; }
+.ln-controls .btn { flex: 0 0 auto; height: var(--btn-aux-height); padding: 0 var(--space-md); font-size: var(--font-size-aux); white-space: nowrap; }
+.ln-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.ln-row { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-md); min-height: var(--ln-row-height); padding: 0 var(--space-sm); border-bottom: 1px solid var(--color-border); }
+.ln-names { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ln-names-size); }
+.ln-time { flex: 0 0 var(--ln-time-width); text-align: right; color: var(--color-text-dim); font-size: var(--font-size-log); font-variant-numeric: tabular-nums; }
+.ln-val { flex: 0 0 var(--ln-value-width); text-align: right; font-size: var(--font-size-row); font-weight: var(--font-weight-title); font-variant-numeric: tabular-nums; }
+
+
+/* ---------- История матч-апов (шаг 7в) ---------- */
+.match > .mt:first-child { border-top: 0; padding-top: 0; }
+.mt--avg { --mt-value-width: 175px; }
+
+/* =====================================================
+   ИНТЕРФЕЙС, ШАГ 1 (декабрь 2026): основа в стиле iOS.
+   Белый вместо оранжевого, компактные шапки, круглые
+   кнопки-иконки, сегментные переключатели, плотные списки.
+   Экран игры не затрагивается (все правила только для
+   #screenMenu, #screenSetup и окон .modal).
+   Все числа этого блока меняйте здесь.
+   ===================================================== */
+:root {
+  --color-accent: #ffffff;
+  --color-shot-dot: #ffffff;
+  --color-starter: #ffffff;
+  --color-primary-fill: #ffffff;       /* главная кнопка шапки («Сохранить», «Далее») */
+  --color-primary-text: #000000;
+  --color-ring: #3a3a3c;               /* тонкая рамка круглых кнопок */
+  --head-height: 44px;
+  --head-button-size: 40px;
+  --head-hit-extra: 4px;               /* невидимое расширение зоны нажатия: 48 pt */
+  --head-title-side: 160px;
+  --row-height: 60px;
+  --font-size-row: 18px;
+  --seg-height: 32px;
+  --seg-pad: 3px;
+  --seg-bg: #1c1c1e;
+  --logo-border: 1.5px;
+  --logo-size-big: 56px;
+  --icon-size-small: 18px;
+}
+
+/* Размеры экранов просмотра: компактно (перекрывает блок «Меню без шапки») */
+#screenMenu, #screenSetup, .modal {
+  --font-size-base: 16px;
+  --font-size-title: 17px;
+  --font-size-input: 17px;
+  --font-size-num: 20px;
+  --font-size-log: 13px;
+  --font-size-stats: 14px;
+  --stats-cell-pad: 9px 7px;
+  --btn-height: 44px;
+  --btn-small-height: 36px;
+  --btn-big-height: 64px;
+  --btn-fixed-width: 40px;
+  --team-logo-size: 44px;
+  --space-sm: 8px;
+  --space-md: 14px;
+  --font-size-game-title: 17px;
+  --font-size-tile-value: 30px;
+  --tile-min-width: 110px;
+  --mt-value-width: 110px;
+  --jr-time-width: 84px;
+  --jr-score-width: 64px;
+  --game-row-pad: 8px;
+  --icon-size: 22px;
+}
+.mt--avg { --mt-value-width: 150px; }
+
+/* ---------- Шапка: 44 pt, круглые кнопки-иконки ---------- */
+#screenMenu .menu__head, #screenSetup .setup__head { position: relative; min-height: var(--head-height); gap: var(--space-sm); justify-content: space-between; }
+#screenMenu .menu__head .menu__title { position: absolute; left: var(--head-title-side); right: var(--head-title-side); pointer-events: none; }
+#screenMenu .btn--fixed, #screenSetup .btn--fixed {
+  position: relative;
+  flex: 0 0 var(--head-button-size);
+  width: var(--head-button-size);
+  height: var(--head-button-size);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid var(--color-ring);
+  border-radius: 50%;
+}
+#screenMenu .btn--fixed::after, #screenSetup .btn--fixed::after { content: ''; position: absolute; inset: calc(var(--head-hit-extra) * -1); }
+#screenMenu [data-icon="trash"], #screenSetup [data-icon="trash"] { color: var(--color-miss); }
+#screenSetup .setup__head .field { height: var(--head-button-size); }
+
+/* Главная кнопка шапки: белая заливка */
+#screenMenu .menu__head .btn--primary, #screenMenu .jr-head-right .btn--primary, #screenSetup .setup__head .btn--primary {
+  height: var(--btn-small-height);
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary-fill);
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+#screenMenu .menu__head .btn--primary:active, #screenMenu .jr-head-right .btn--primary:active, #screenSetup .setup__head .btn--primary:active { opacity: 0.8; }
+
+/* ---------- Выбранное: белая заливка ---------- */
+.btn--active { background: var(--color-primary-fill); border-color: var(--color-primary-fill); color: var(--color-primary-text); }
+.btn--active:active { opacity: 0.8; background: var(--color-primary-fill); }
+
+/* ---------- Сегментные переключатели (как в iOS) ---------- */
+.seg, .jr-filters, .shotmap__filters, .ge-venue {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: auto;
+  gap: 0;
+  padding: var(--seg-pad);
+  border-radius: 999px;
+  background: var(--seg-bg);
+}
+.seg .btn, .jr-filters .btn, .shotmap__filters .btn, .ge-venue .btn {
+  flex: 0 0 auto;
+  height: var(--seg-height);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-aux);
+  white-space: nowrap;
+}
+.seg .btn.btn--active, .jr-filters .btn.btn--active, .shotmap__filters .btn.btn--active, .ge-venue .btn.btn--active {
+  background: var(--color-primary-fill);
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+
+/* ---------- Списки: плотные строки, разделитель от текста ---------- */
+.game-row { position: relative; border-bottom: 0; }
+.game-row::after { content: ''; position: absolute; right: 0; bottom: 0; left: calc(var(--space-sm) + var(--team-logo-size) + var(--space-md)); height: 1px; background: var(--color-border); }
+.game-row__arrow .icon { width: var(--icon-size-small); height: var(--icon-size-small); }
+.team-card__logo { border: var(--logo-border) solid var(--color-accent); }
+.team-card .team-card__logo, .match .team-card__top .team-card__logo { --team-logo-size: var(--logo-size-big); }
+.card { min-height: 72px; }
+
+/* ---------- Сводка: компактный блок и плитки ---------- */
+.match .team-card__info .btn-row .btn { flex: 0 0 auto; height: var(--btn-aux-height); padding: 0 16px; font-size: var(--font-size-aux); }
+.tiles { gap: var(--space-sm); }
+.tile { padding: var(--space-sm); gap: 2px; }
+
+/* ---------- Таблицы ---------- */
+.stats__table th { font-size: 12px; }
+.stats__table td.stats__starter { font-weight: 700; }
+
+/* ---------- Оранжевый заменён: соперник красный, как в матчапе ---------- */
+.map__label--opp { border-color: var(--color-miss); color: var(--color-miss); }
+
+/* =====================================================
+   ИНТЕРФЕЙС, ШАГ 2: таблицы.
+   Тусклые нули и прочерки, граница закреплённого столбца,
+   выделенная строка «Итого», кнопка выбора показателя.
+   ===================================================== */
+:root { --color-zero: #48484a; }
+
+.stats__table .stats__player { box-shadow: 1px 0 0 var(--color-border); }
+.stats__table td.stats__zero { color: var(--color-zero); }
+.stats__table tr.stats__total td { background: var(--color-surface); border-top: 1px solid var(--color-text-dim); }
+
+/* «Показатель» в разбивке по периодам: вместо подчёркивания шеврон вниз */
+.stats__table .mt__metric { text-decoration: none; white-space: nowrap; }
+.stats__table .mt__metric::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+
+
+
+/* =====================================================
+   ИНТЕРФЕЙС, ШАГ 3: рейтинг сочетаний и экран «Фильтр».
+   ===================================================== */
+:root {
+  --ln-row-height: 64px;
+  --ln-names-size: 17px;
+  --ln-value-size: 22px;
+  --ln-filter-row-height: 56px;
+}
+.ln-filter-btn { flex: 0 0 auto; padding: 0 14px; }
+.ln-filter-btn .icon { width: var(--icon-size-small); height: var(--icon-size-small); }
+.ln-caption { flex: 0 0 auto; padding: 0 var(--space-sm); color: var(--color-text-dim); font-size: var(--font-size-log); }
+.ln-row { padding: var(--space-sm); }
+.ln-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ln-sub { color: var(--color-text-dim); font-size: var(--font-size-log); font-variant-numeric: tabular-nums; }
+.ln-val { font-size: var(--ln-value-size); }
+.ln-row--low .ln-val { opacity: 0.55; }
+
+.ln-filter { flex: 0 1 auto; width: min(560px, 100%); align-self: center; display: flex; flex-direction: column; }
+.ln-frow { display: flex; align-items: center; gap: var(--space-md); width: 100%; min-height: var(--ln-filter-row-height); padding: 0 var(--space-sm); border: 0; border-bottom: 1px solid var(--color-border); background: transparent; color: var(--color-text); font-family: inherit; font-size: var(--font-size-title); text-align: left; touch-action: manipulation; }
+button.ln-frow:active { background: var(--color-btn-active-bg); }
+.ln-frow--static { justify-content: space-between; }
+.ln-frow__label { flex: 1 1 auto; }
+.ln-frow__value { color: var(--color-text-dim); }
+.ln-frow__arrow { display: inline-flex; color: var(--color-text-dim); }
+.ln-frow__arrow .icon { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+
+
+/* =====================================================
+   ИНТЕРФЕЙС, ШАГ 4: сводка и матчап.
+   Плитки-карточки без курсива, матчап: значения по краям
+   на уровне подписи, под ними тонкая шкала.
+   ===================================================== */
+:root {
+  --mt-bar-height: 5px;
+  --tile-bg: var(--color-surface);
+  --tile-value-size: 26px;
+}
+.mt__sub--hint { display: none; }
+
+.tile { background: var(--tile-bg); }
+.tile__value { font-style: normal; font-size: var(--tile-value-size); }
+.tile__label { font-size: 12px; }
+
+.mt__row { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "us label opp" "bar bar bar"; align-items: baseline; column-gap: var(--space-md); row-gap: 5px; }
+.mt__row > .mt__label { grid-area: label; text-align: center; }
+.mt__line { display: contents; }
+.mt__val { font-size: var(--font-size-base); font-weight: 600; }
+.mt__val--us { grid-area: us; text-align: left; }
+.mt__val--opp { grid-area: opp; text-align: right; }
+.mt__bar { grid-area: bar; }

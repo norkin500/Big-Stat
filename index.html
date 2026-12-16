@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-title" content="Tracker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>Basketball Tracker</title>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+    <main class="screens">
+    <div class="screen" id="screenMenu"></div>   
+    <div class="screen" id="screenSetup"></div>
+    <div class="screen" id="screenGame"></div>
+  </main>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <div class="rotate-warning" data-i18n="rotatePhone"></div>
+
+  <script src="i18n.js"></script>
+  <script src="icons.js"></script>
+  <script src="game.js"></script>
+  <script src="storage.js"></script>
+  <script src="team.js"></script>
+  <script src="stats.js"></script>
+  <script src="summary.js"></script>
+  <script src="matchup.js"></script>
+  <script src="timeline.js"></script>
+  <script src="shotmap.js"></script>
+  <script src="journal.js"></script>
+  <script src="export.js"></script>
+  <script src="pdf.js"></script>
+  <script src="season.js"></script>
+  <script src="lineups.js"></script>
+  <script src="matchups.js"></script>
+  <script src="wheel.js"></script>
+  <script src="home.js"></script>
+  <script src="court.js"></script>
+  <script src="gameui.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
+</body>
+</html>
