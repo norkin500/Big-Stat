@@ -66,11 +66,12 @@ const Games = {
     return { us: us, opp: opp };
   },
 
-  // Рекорд команды «победы-поражения» по завершённым матчам
-  record(teamId) {
+  // Рекорд команды «победы-поражения» по завершённым матчам (venue: 'home' / 'away', без него все)
+  record(teamId, venue) {
     let w = 0, l = 0;
     this.list.forEach(r => {
       if (r.teamId !== teamId || r.status !== 'done') return;
+      if (venue && r.venue !== venue) return;
       const s = this.score(r);
       if (s.us > s.opp) w++; else if (s.us < s.opp) l++;
     });

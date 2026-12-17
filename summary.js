@@ -31,23 +31,26 @@ const Summary = {
   },
 
   // Плитки: броски показывают «попал-всего», тап переключает на проценты
-  buildTiles(events) {
+  // n: число матчей (events всех матчей вместе): тогда цифры средние за игру
+  buildTiles(events, n) {
+    n = n || 1;
+    const f = x => Matchup.fmt(x, n);
     const t = this.totals(events);
     const pct = (m, a) => (a ? Math.round(m / a * 100) + '%' : '-');
     const defs = [
-      { key: 'tFg', text: t.fgm + '-' + t.fga, alt: pct(t.fgm, t.fga) },
-      { key: 'tTp', text: t.tpm + '-' + t.tpa, alt: pct(t.tpm, t.tpa) },
-      { key: 'tFt', text: t.ftm + '-' + t.fta, alt: pct(t.ftm, t.fta) },
-      { key: 'tReb', text: t.oreb + t.dreb },
-      { key: 'tOreb', text: t.oreb },
-      { key: 'tDreb', text: t.dreb },
-      { key: 'tFoul', text: t.foul },
-      { key: 'tStl', text: t.stl },
-      { key: 'tTo', text: t.to },
-      { key: 'tBlk', text: t.blk },
-      { key: 'tAst', text: t.ast }
+      { key: 'tFg', text: f(t.fgm) + '-' + f(t.fga), alt: pct(t.fgm, t.fga) },
+      { key: 'tTp', text: f(t.tpm) + '-' + f(t.tpa), alt: pct(t.tpm, t.tpa) },
+      { key: 'tFt', text: f(t.ftm) + '-' + f(t.fta), alt: pct(t.ftm, t.fta) },
+      { key: 'tReb', text: f(t.oreb + t.dreb) },
+      { key: 'tOreb', text: f(t.oreb) },
+      { key: 'tDreb', text: f(t.dreb) },
+      { key: 'tFoul', text: f(t.foul) },
+      { key: 'tStl', text: f(t.stl) },
+      { key: 'tTo', text: f(t.to) },
+      { key: 'tBlk', text: f(t.blk) },
+      { key: 'tAst', text: f(t.ast) }
     ];
-    const grid = mk('div', 'tiles');
+    const grid = mk('div', 'tiles' + (n > 1 ? ' tiles--avg' : ''));
     defs.forEach(d => {
       const tile = mk(d.alt ? 'button' : 'div', 'tile' + (d.alt ? ' tile--tap' : ''));
       const val = mk('span', 'tile__value', d.text);

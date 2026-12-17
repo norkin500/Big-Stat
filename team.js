@@ -193,10 +193,16 @@ const Team = {
     head.appendChild(back);
 
     if (step1) {
+      let logo = Images.oppLogo(this.oppName, true, this.oppDisplay());
       const f2 = mk('input', 'field');
       f2.value = this.oppName;
       f2.placeholder = I18N.t('oppTeamName');
-      f2.addEventListener('input', () => { this.oppName = f2.value; });
+      f2.addEventListener('input', () => {
+        this.oppName = f2.value;
+        const next = Images.oppLogo(this.oppName, true, this.oppDisplay());
+        logo.replaceWith(next);
+        logo = next;
+      });
       const count = mk('span', 'setup__count',
         I18N.t('rosterCount', { n: t.roster.length, max: Game.config.rosterMax }));
       const next = mk('button', 'btn btn--primary', I18N.t('next'));
@@ -206,7 +212,7 @@ const Team = {
         this.step = 2;
         this.render();
       });
-      head.append(f2, count, next);
+      head.append(logo, f2, count, next);
     } else {
       const title = mk('div', 'menu__title', I18N.t('startersTitle'));
       const count = mk('span', 'setup__count', I18N.t('startersCount', { n: t.starters.length }));
@@ -242,6 +248,8 @@ const Team = {
       const c = mk('button', 'card' + (selected ? ' card--selected' : ''));
       c.appendChild(mk('span', 'card__num', '#' + p.num));
       c.appendChild(mk('span', 'card__name', ((p.first || '') + '\n' + (p.last || '')).trim()));
+      const ph = Images.badge('player:' + t.id + ':' + p.id);
+      if (ph) c.appendChild(ph);
       bindPress(c,
         () => (step1 ? this.toggleRoster(p.id) : this.toggleStarter(p.id)),
         () => this.editFromSetup(p));

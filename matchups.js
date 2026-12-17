@@ -51,7 +51,7 @@ const Matchups = {
       const b = mk('button', 'game-row');
       const info = mk('div', 'game-row__info');
       info.append(mk('div', 'game-title', r.name), mk('div', 'team-card__sub', Games.dateText(r.recs[0])));
-      b.append(mk('div', 'team-card__logo', r.name[0].toUpperCase()), info,
+        b.append(Images.oppLogo(r.name, false), info,
         mk('div', 'team-card__record', r.w + '-' + r.l), Icon.span('game-row__arrow', 'chevron-right'));
       b.addEventListener('click', () => { this.sel = r.key; Home.show('mdetail', Home.id); });
       box.appendChild(b);
@@ -67,7 +67,11 @@ const Matchups = {
     const w = mk('div', 'menu');
     w.appendChild(Home.head(row.name, () => Home.show('mlist', Home.id), null));
     const body = mk('div', 'match');
-    body.appendChild(Matchup.buildMatchup(row.recs[0], row.recs));
+    const top = mk('div', 'team-card__top');
+    const info = mk('div', 'team-card__info');
+    info.append(mk('div', 'team-card__name', row.name), mk('div', 'team-card__record', row.w + '-' + row.l));
+    top.append(Images.oppLogo(row.name, true), info);
+    body.append(top, Matchup.buildMatchup(row.recs[0], row.recs));
     w.appendChild(body);
     return w;
   }

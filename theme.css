@@ -988,3 +988,74 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 .mt__val--us { grid-area: us; text-align: left; }
 .mt__val--opp { grid-area: opp; text-align: right; }
 .mt__bar { grid-area: bar; }
+
+
+
+/* =====================================================
+   СТРАНИЦА КОМАНДЫ (экран «Сезон»): плитки со средними за игру.
+   ===================================================== */
+.tiles--avg .tile__value { font-size: 20px; white-space: nowrap; }
+
+
+
+/* =====================================================
+   КАРТИНКИ (шаг 9а): логотипы команд и фото игроков.
+   ===================================================== */
+.img { color: transparent; background-repeat: no-repeat; }
+.img--logo { background-size: 72%; background-position: center; }
+.img--photo { background-size: cover; background-position: center 18%; }
+
+.card { position: relative; }
+.card__photo { position: absolute; top: 6px; left: 6px; width: 30px; height: 30px; border: 1.5px solid var(--color-accent); border-radius: 50%; background-color: var(--color-btn-bg); background-size: cover; background-position: center 18%; }
+
+.ge-form--row { flex-wrap: wrap; }
+.ge-form--row .ge-item--wide { flex: 1 1 100%; }
+.img-picker { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.img-picker__preview { flex: 0 0 64px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--color-accent); border-radius: 50%; background-color: var(--color-btn-bg); color: var(--color-text-dim); }
+.img-picker__preview .icon { width: 24px; height: 24px; }
+.img-picker .btn { flex: 0 0 auto; padding: 0 12px; }
+
+
+
+/* =====================================================
+   ЛОГОТИПЫ СОПЕРНИКОВ (шаг 9б).
+   Пока логотипа нет, кружок с пунктирной рамкой: тап добавляет.
+   ===================================================== */
+.logo--tap { cursor: pointer; touch-action: manipulation; }
+.logo--tap:not(.img) { border-style: dashed; }
+.setup__head .team-card__logo { --team-logo-size: 40px; font-size: 16px; }
+
+
+
+/* =====================================================
+   ПРОФИЛЬ ИГРОКА (шаг 10а).
+   Вырезанный игрок стоит на большом полупрозрачном логотипе.
+   ===================================================== */
+:root {
+  --pf-hero-height: 176px;
+  --pf-radius: 18px;
+  --pf-mark-opacity: 0.08;
+  --pf-name-size: clamp(28px, 6.2vw, 48px);
+  --pf-map-width: 440px;
+}
+.pf-hero { position: relative; flex: 0 0 auto; height: var(--pf-hero-height); overflow: hidden; border-radius: var(--pf-radius); background: var(--color-surface); }
+.pf-hero__mark { position: absolute; left: 2%; top: 50%; height: 130%; aspect-ratio: 1; transform: translateY(-50%); background-size: contain; background-position: center; background-repeat: no-repeat; opacity: var(--pf-mark-opacity); }
+.pf-hero__cut { position: absolute; left: 3%; bottom: 0; width: 36%; height: 96%; background-size: contain; background-position: center bottom; background-repeat: no-repeat; }
+.pf-hero__photo { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 30%; border-radius: 14px; background-size: cover; background-position: center 18%; }
+.pf-hero__text { position: absolute; left: 42%; right: 14px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.pf-hero--nophoto .pf-hero__text { left: 22px; }
+.pf-hero__meta { color: var(--color-text-dim); font-size: 14px; }
+.pf-hero__name { font-size: var(--pf-name-size); font-weight: 800; line-height: 1.05; letter-spacing: 0.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-map__court { width: min(var(--pf-map-width), 100%); align-self: center; display: flex; flex-direction: column; gap: var(--space-sm); }
+.pf-map .court-box { height: auto; width: 100%; }
+
+
+
+/* =====================================================
+   ПРОФИЛЬ ИГРОКА (шаг 10б): рекорды сезона и последние матчи.
+   ===================================================== */
+.pf-rec__sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-dim); font-size: 11px; }
+.pf-last .stats__player { min-width: 128px; }
+.pf-game { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+.pf-game__sub { color: var(--color-text-dim); font-size: 11px; }
+.pf-last__avg td { background: var(--color-surface); border-bottom: 1px solid var(--color-text-dim); font-weight: 600; }

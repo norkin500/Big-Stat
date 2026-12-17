@@ -35,6 +35,7 @@ const Home = {
     else if (this.view === 'gedit') n = this.buildGameEdit();
     else if (this.view === 'tedit') n = this.buildTeamEdit();
     else if (this.view === 'pedit') n = this.buildPlayerEdit();
+    else if (this.view === 'profile') n = Profile.build();    
     else if (this.view === 'season') n = this.buildSeason();
     else if (this.view === 'splayers') n = Season.build();
     else if (this.view === 'lineups') n = Lineups.build();
@@ -112,7 +113,7 @@ const Home = {
     const c = mk('div', 'team-card');
     const top = mk('div', 'team-card__top');
     const name = t.name.trim();
-    top.appendChild(mk('div', 'team-card__logo', (name[0] || '?').toUpperCase()));
+    top.appendChild(Images.apply(mk('div', 'team-card__logo', (name[0] || '?').toUpperCase()), 'team:' + t.id, 'logo'));
 
     const info = mk('div', 'team-card__info');
     info.appendChild(mk('div', 'team-card__name', name));
@@ -168,7 +169,7 @@ const Home = {
 
   gameRow(r) {
     const row = mk('button', 'game-row');
-    row.appendChild(mk('div', 'team-card__logo', this.oppOf(r)[0].toUpperCase()));
+    row.appendChild(Images.oppLogo(r.oppName, false, this.oppOf(r)));
     const info = mk('div', 'game-row__info');
     info.append(this.gameTitle(r), mk('div', 'team-card__sub', Games.dateText(r)));
     row.append(info, Icon.span('game-row__arrow', 'chevron-right'));
@@ -213,7 +214,7 @@ const Home = {
 
     const body = mk('div', 'match');
     const top = mk('div', 'team-card__top');
-    top.appendChild(mk('div', 'team-card__logo', this.oppOf(rec)[0].toUpperCase()));
+    top.appendChild(Images.oppLogo(rec.oppName, true, this.oppOf(rec)));
     const info = mk('div', 'team-card__info');
     info.appendChild(this.gameTitle(rec));
     const btns = mk('div', 'btn-row');
@@ -329,13 +330,23 @@ const Home = {
     if (!t) return this.buildTeams(false);
     const w = mk('div', 'menu');
     w.appendChild(this.head(I18N.t('season'), () => this.show('teams'), null));
-    const list = mk('div', 'season-cards');
+    const body = mk('div', 'match');
+    const top = mk('div', 'team-card__top');
+    const name = t.name.trim();
+    top.appendChild(Images.apply(mk('div', 'team-card__logo', (name[0] || '?').toUpperCase()), 'team:' + t.id, 'logo'));
+    const info = mk('div', 'team-card__info');
+    info.appendChild(mk('div', 'team-card__name', name));
+    const sub = [t.league, t.season].filter(Boolean).join(' · ');
+    if (sub) info.appendChild(mk('div', 'team-card__sub', sub));
+    top.appendChild(info);
+    const btns = mk('div', 'btn-row');
     [['seasonPlayers', () => Season.open(t.id)], ['seasonLineups', () => Lineups.open(t.id)], ['seasonMatchups', () => Matchups.open(t.id)]].forEach(([key, fn]) => {
-      const b = mk('button', 'btn btn--big', I18N.t(key));
-      if (fn) b.addEventListener('click', fn); else b.disabled = true;
-      list.appendChild(b);
+      const b = mk('button', 'btn btn--pill', I18N.t(key));
+      b.addEventListener('click', fn);
+      btns.appendChild(b);
     });
-    w.appendChild(list);
+    body.append(top, btns, Season.buildTeamTiles(t.id));
+    w.appendChild(body);
     return w;
   },
 
@@ -354,7 +365,9 @@ const Home = {
       const c = mk('button', 'card');
       c.appendChild(mk('span', 'card__num', '#' + p.num));
       c.appendChild(mk('span', 'card__name', ((p.first || '') + '\n' + (p.last || '')).trim()));
-      c.addEventListener('click', () => Team.editPlayer(p, back));
+      const ph = Images.badge('player:' + teamId + ':' + p.id);
+      if (ph) c.appendChild(ph);      
+      c.addEventListener('click', () => Profile.open(teamId, p.id));
       cards.appendChild(c);
     });
     const add = mk('button', 'card card--add');
@@ -402,7 +415,7 @@ const Home = {
     return head;
   },
 
-  teKey(g) { return [g.name, g.league, g.season].join('|'); },
+  teKey(g) { return [g.name, g.league, g.season].join('|') + (g.imgBlob ? '|img' : '') + (g.imgRemove ? '|rm' : ''); },
 
   startTeamEdit(t) {
     const g = { t: t, name: t ? t.name : '', league: t ? t.league : '', season: t ? t.season : '', from: this.view };
@@ -426,11 +439,13 @@ const Home = {
       g.t.name = n;
       g.t.league = g.league.trim();
       g.t.season = g.season.trim();
+      Images.commit('team:' + g.t.id, g);
     } else {
       const nt = Team.blank(Team.nextTeamId++, n);
       nt.league = g.league.trim();
       nt.season = g.season.trim();
       Team.list.push(nt);
+      Images.commit('team:' + nt.id, g);
     }
     Team.save();
     this.closeTeamEdit(false);
@@ -442,6 +457,8 @@ const Home = {
     Team.list = Team.list.filter(x => x.id !== g.t.id);
     Games.list = Games.list.filter(r => r.teamId !== g.t.id);     // матчи команды удаляются вместе с ней
     Games.persist();
+    Images.remove('team:' + g.t.id);
+    Images.removePrefix('player:' + g.t.id + ':');
     Team.save();
     this.closeTeamEdit(false);
   },
@@ -454,6 +471,7 @@ const Home = {
       () => this.closeTeamEdit(true), g.t ? () => this.deleteTeamEdit() : null, () => this.saveTeamEdit()));
     const left = mk('div', 'ge-col');
     left.appendChild(this.formItem(I18N.t('teamName'), this.formText(g, 'name')));
+    left.appendChild(this.formItem(I18N.t('imgLogo'), Images.picker(g, g.t ? 'team:' + g.t.id : null, 'logo', () => this.render())));    
     const right = mk('div', 'ge-col');
     right.append(this.formItem(I18N.t('leagueName'), this.formText(g, 'league')),
       this.formItem(I18N.t('seasonName'), this.formText(g, 'season')));
@@ -464,7 +482,7 @@ const Home = {
   },
 
   // ---------- Экран «Добавить / изменить игрока» (p = null: новый) ----------
-  peKey(g) { return [g.num, g.first, g.last].join('|'); },
+  peKey(g) { return [g.num, g.first, g.last].join('|') + (g.imgBlob ? '|img' : '') + (g.imgRemove ? '|rm' : ''); },
 
   startPlayerEdit(p, back) {
     const g = { p: p, num: p ? String(p.num) : '', first: p ? (p.first || '') : '', last: p ? (p.last || '') : '', back: back };
@@ -489,9 +507,12 @@ const Home = {
       g.p.num = n;
       g.p.first = g.first.trim();
       g.p.last = g.last.trim();
+      Images.commit('player:' + t.id + ':' + g.p.id, g);
     } else {
-      t.players.push({ id: Team.nextId++, num: n, first: g.first.trim(), last: g.last.trim() });
+      const np = { id: Team.nextId++, num: n, first: g.first.trim(), last: g.last.trim() };
+      t.players.push(np);
       t.nextPlayerId = Team.nextId;      // id больше не выдаётся повторно
+      Images.commit('player:' + t.id + ':' + np.id, g);
     }
     Team.save();
     this.closePlayerEdit(false);
@@ -504,6 +525,7 @@ const Home = {
     t.players = t.players.filter(x => x.id !== g.p.id);
     t.starters = t.starters.filter(id => id !== g.p.id);
     t.roster = t.roster.filter(id => id !== g.p.id);
+    Images.remove('player:' + t.id + ':' + g.p.id);    
     Team.save();
     this.closePlayerEdit(false);
   },
@@ -520,6 +542,9 @@ const Home = {
     form.append(num,
       this.formItem(I18N.t('playerFirst'), this.formText(g, 'first')),
       this.formItem(I18N.t('playerLast'), this.formText(g, 'last')));
+    const photo = this.formItem(I18N.t('imgPhoto'), Images.picker(g, g.p ? 'player:' + Team.team.id + ':' + g.p.id : null, 'photo', () => this.render()));
+    photo.classList.add('ge-item--wide');
+    form.appendChild(photo);      
     w.appendChild(form);
     return w;
   }

@@ -14,11 +14,14 @@ const App = {
     GameUI.build();
     Game.init();
 
-    document.addEventListener('langchange', () => {
+    const redraw = () => {
       if (GameUI.isActive()) GameUI.render();
       else if (this.screen === 'setup') Team.render();
       else Home.render();
-    });
+    };
+    document.addEventListener('langchange', redraw);
+    document.addEventListener('imgchange', redraw);
+    Images.load().then(() => document.dispatchEvent(new Event('imgchange')));
 
     this.showHome();
   },

@@ -204,6 +204,33 @@ const Season = {
     next.scrollTop = t;
   },
 
+  // ---------- Страница команды: рекорд, очки и средние за игру ----------
+  buildTeamTiles(teamId) {
+    const games = Games.byTeam(teamId).filter(r => r.status === 'done');
+    const n = games.length;
+    const box = mk('div', 'team-stats');
+    if (!n) {
+      box.appendChild(mk('p', 'hint', I18N.t('seasonEmpty')));
+      return box;
+    }
+    let pf = 0, pa = 0;
+    games.forEach(r => { const s = Games.score(r); pf += s.us; pa += s.opp; });
+    const tile = (key, text) => {
+      const t = mk('div', 'tile');
+      t.append(mk('span', 'tile__value', text), mk('span', 'tile__label', I18N.t(key)));
+      return t;
+    };
+    const grid = Summary.buildTiles([].concat(...games.map(r => r.events)), n);
+    grid.prepend(
+      tile('teamRecord', Games.record(teamId)),
+      tile('venueHome', Games.record(teamId, 'home')),
+      tile('venueAway', Games.record(teamId, 'away')),
+      tile('teamPts', Matchup.fmt(pf, n)),
+      tile('teamPtsOpp', Matchup.fmt(pa, n)));
+    box.append(mk('p', 'hint', I18N.t('mhAvgSub', { n: n }) + '. ' + I18N.t('tilesHint')), grid);
+    return box;
+  },
+
   // ---------- Экран «Статистика игроков» ----------
   build() {
     if (!this.data || this.data.teamId !== Home.id) this.data = this.collect(Home.id);
