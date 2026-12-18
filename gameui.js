@@ -14,9 +14,9 @@ const GameUI = {
     { key: 'actDreb', type: 'rebound', kind: 'def', opp: true },
     { key: 'actOreb', type: 'rebound', kind: 'off', opp: true },
     { key: 'actTo',   type: 'turnover', opp: true },
-    { key: 'actStl',  type: 'steal',    opp: false },
-    { key: 'actPass', type: 'pass',     opp: false },
-    { key: 'actBlk',  type: 'block',    opp: false }
+    { key: 'actStl',  type: 'steal',    opp: true },
+    { key: 'actPass', type: 'pass',     opp: true },
+    { key: 'actBlk',  type: 'block',    opp: true }
   ],
   FOUL: { key: 'actFoul', type: 'foul', opp: true },
   subOut: null,   // кто выбран на выход в окне замены
@@ -430,7 +430,8 @@ const GameUI = {
     });
     if (a.opp) {
       const opp = mk('button', 'card card--opp');
-      opp.appendChild(mk('span', 'card__name', Team.oppDisplay()));
+      const nm = Team.oppDisplay();
+      opp.appendChild(mk('span', 'card__name', a.type === 'pass' ? this.actLabel('actAst') + '\n' + nm : nm));   // у соперника «пас» это сразу ассист
       opp.addEventListener('click', () => this.recordAction(a, 'opp', null));
       cards.appendChild(opp);
     }
@@ -441,6 +442,11 @@ const GameUI = {
   },
 
   recordAction(a, team, id) {
+    if (a.type === 'pass' && team === 'opp') {       // ассист соперника: сразу в журнал, без связи с броском
+      Game.addEvent('assist', { team: 'opp', playerId: null });
+      this.closeFlow();
+      return;
+    }
     if (a.type === 'pass') {                         // пас: ассист или потенциальный ассист решает бросок
       Game.pass(id);
       this.closeFlow();

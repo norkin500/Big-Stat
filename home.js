@@ -232,7 +232,7 @@ const Home = {
     info.append(btns, mk('div', 'team-card__sub', dateLine));
     top.appendChild(info);
     body.append(top, mk('p', 'hint', I18N.t('tilesHint')), Summary.buildTiles(rec.events),
-    Matchup.buildMatchup(rec), Matchup.buildBreakdown(rec), Timeline.build(rec),
+    Matchup.buildMatchup(rec), Advanced.build([rec], this.oppOf(rec)), Matchup.buildBreakdown(rec), Timeline.build(rec),
     Shotmap.build(rec));
     w.appendChild(body);
     return w;

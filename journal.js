@@ -24,10 +24,10 @@ const Journal = {
     { type: 'rebound', kind: 'off', key: 'actOreb' },
     { type: 'rebound', kind: 'def', key: 'actDreb' },
     { type: 'turnover', key: 'actTo' },
-    { type: 'steal', key: 'actStl', usOnly: true },
-    { type: 'assist', key: 'actAst', usOnly: true },
+    { type: 'steal', key: 'actStl' },
+    { type: 'assist', key: 'actAst' },
     { type: 'potential', key: 'actPotential', usOnly: true },    
-    { type: 'block', key: 'actBlk', usOnly: true },
+    { type: 'block', key: 'actBlk' },
     { type: 'foul', key: 'actFoul' }
   ],
 

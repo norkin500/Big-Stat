@@ -21,10 +21,7 @@ const Matchup = {
     { key: 'tOreb', get: t => t.oreb },
     { key: 'tDreb', get: t => t.dreb },
     { key: 'tFoul', get: t => t.foul },
-    { key: 'tStl',  get: t => t.stl, usOnly: true },
-    { key: 'tTo',   get: t => t.to },
-    { key: 'tBlk',  get: t => t.blk, usOnly: true },
-    { key: 'tAst',  get: t => t.ast, usOnly: true }
+    { key: 'tTo',   get: t => t.to }
   ],
 
   // Показатели для разбивки по периодам (список выбора)
@@ -36,11 +33,8 @@ const Matchup = {
     { id: 'reb',  key: 'tReb',  get: t => t.oreb + t.dreb },
     { id: 'oreb', key: 'tOreb', get: t => t.oreb },
     { id: 'dreb', key: 'tDreb', get: t => t.dreb },
-    { id: 'stl',  key: 'tStl',  get: t => t.stl, usOnly: true },
     { id: 'to',   key: 'tTo',   get: t => t.to },
-    { id: 'foul', key: 'tFoul', get: t => t.foul },
-    { id: 'blk',  key: 'tBlk',  get: t => t.blk, usOnly: true },
-    { id: 'ast',  key: 'tAst',  get: t => t.ast, usOnly: true }
+    { id: 'foul', key: 'tFoul', get: t => t.foul }
   ],
 
   // Итоги по журналу: команда ('us' / 'opp'), при желании один игрок
@@ -97,7 +91,7 @@ const Matchup = {
 
     this.ROWS.forEach(r => {
       const a = r.get(us);
-      const b = r.usOnly ? null : r.get(opp);
+      const b = r.get(opp);
       const row = mk('div', 'mt__row');
       row.appendChild(mk('div', 'mt__label', I18N.t(r.key)));
 
@@ -183,7 +177,7 @@ const Matchup = {
       const nameCell = mk('td', 'stats__player');
       if (typeof label === 'string') nameCell.textContent = label; else nameCell.appendChild(label);
       tr.appendChild(nameCell);
-      const val = (events) => (m.usOnly && team === 'opp') ? '-' : this.fmt(m.get(this.calc(events, team, pid)));
+      const val = (events) => this.fmt(m.get(this.calc(events, team, pid)));
       periods.forEach(p => tr.appendChild(mk('td', '', val(rec.events.filter(e => e.period === p)))));
       tr.appendChild(mk('td', 'mt__total', val(rec.events)));
       if (onTap) {

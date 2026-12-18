@@ -311,7 +311,7 @@ const Profile = {
       const tiles = mk('div', 'pf-tiles');
       tiles.appendChild(this.buildTiles(r));
       const games = this.games(teamId, p);
-      [tiles, this.buildRecords(games), this.buildLast(games, r), this.buildMap(teamId, p.id)].forEach(n => { if (n) body.appendChild(n); });
+      [tiles, PlayerAdv.buildAdvanced(teamId, p), PlayerAdv.buildOnOff(teamId, p), this.buildRecords(games), this.buildLast(games, r), this.buildMap(teamId, p.id)].forEach(n => { if (n) body.appendChild(n); });
     }
     w.appendChild(body);
     return w;
