@@ -34,6 +34,8 @@ const Game = {
   nextId: 1,
   viewOnly: false,   // true: матч открыт для просмотра, ничего не сохраняем
   onChange: null,    // сюда app.js подключает перерисовку
+  pendingPass: null, // пас ждёт броска: { playerId, period, clockMs }. В журнал не пишется, пока не связан с броском
+  PASS_GAP_MS: 8000, // пас и бросок связываются, если между ними не больше 8 секунд игрового времени  
 
   init() {
     this.clockMs = this.periodLength(1);
@@ -86,24 +88,81 @@ const Game = {
   },
 
   // Записать событие в журнал с текущим временем табло
-  addEvent(type, data) {
+    addEvent(type, data) {
     this.sync();
-    this.events.push(Object.assign({
+    const e = Object.assign({
       id: this.nextId++,
       type: type,
       period: this.period,
       clockMs: Math.round(this.clockMs)
-    }, data || {}));
+    }, data || {});
+    const pend = this.pendingPass;
+    this.pendingPass = null;                         // любое другое событие обрывает ожидание паса
+    this.events.push(e);
+    if (pend && this.isLinkShot(e) && pend.playerId !== e.playerId && this.near(pend, e)) {
+      this.pushLinked(pend.playerId, e, 'shot');
+    }
     this.changed();
   },
 
-  // Откат: удаляет последнее событие (замену возвращает назад)
+  // ---------- Пас: ассист и потенциальный ассист ----------
+  // Бросок нашей команды на 2 или 3 очка, с которым можно связать пас
+  isLinkShot(e) {
+    return e.type === 'shot' && e.team === 'us' && (e.pts === 2 || e.pts === 3) && e.playerId != null;
+  },
+
+  // Не дальше PASS_GAP_MS по игровому времени, в одном периоде
+  near(a, b) {
+    return a.period === b.period && Math.abs(a.clockMs - b.clockMs) <= this.PASS_GAP_MS;
+  },
+
+  hasLink(shot) { return this.events.some(x => x.shotId === shot.id); },
+
+  // Бросок попал: ассист, мимо: потенциальный ассист. by: что нажато последним ('shot' или 'pass')
+  pushLinked(passerId, shot, by) {
+    this.events.push({
+      id: this.nextId++,
+      type: shot.made ? 'assist' : 'potential',
+      period: shot.period,
+      clockMs: shot.clockMs,
+      team: 'us',
+      playerId: passerId,
+      shotId: shot.id,
+      by: by
+    });
+  },
+
+  // Нажат «пас»: если только что был наш бросок, связываем сразу, иначе ждём бросок
+  pass(playerId) {
+    this.sync();
+    const now = { period: this.period, clockMs: Math.round(this.clockMs) };
+    const last = this.events[this.events.length - 1];
+    if (last && this.isLinkShot(last) && last.playerId !== playerId && !this.hasLink(last) && this.near(now, last)) {
+      this.pendingPass = null;
+      this.pushLinked(playerId, last, 'pass');
+    } else {
+      this.pendingPass = { playerId: playerId, period: now.period, clockMs: now.clockMs };
+    }
+    this.changed();
+  },
+
   undo() {
+    if (this.pendingPass) {                          // сначала отменяется пас, который ждёт броска
+      this.pendingPass = null;
+      this.changed();
+      return;
+    }
     if (!this.events.length) return;
     const e = this.events.pop();
     if (e.type === 'sub') {
       const i = this.onCourt.indexOf(e.inId);
       if (i >= 0) this.onCourt[i] = e.outId;
+    }
+    // Откат броска, к которому пас был привязан после броска: убирается и бросок, пас снова ждёт
+    if (e.shotId !== undefined && e.by === 'shot') {
+      const k = this.events.findIndex(x => x.id === e.shotId);
+      if (k >= 0) this.events.splice(k, 1);
+      this.pendingPass = { playerId: e.playerId, period: e.period, clockMs: e.clockMs };
     }
     this.changed();
   },
@@ -121,6 +180,7 @@ const Game = {
 
   // Новая игра: всё с нуля
   reset() {
+    this.pendingPass = null;
     this.running = false;
     this.viewOnly = false;
     this.period = 1;
@@ -165,6 +225,7 @@ const Game = {
   // Открыть сохранённый матч (часы на паузе)
   load(rec, viewOnly) {
     const r = JSON.parse(JSON.stringify(rec));
+    this.pendingPass = null;
     this.running = false;
     this.viewOnly = !!viewOnly;
     this.id = r.id;

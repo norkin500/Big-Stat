@@ -15,7 +15,7 @@ const GameUI = {
     { key: 'actOreb', type: 'rebound', kind: 'off', opp: true },
     { key: 'actTo',   type: 'turnover', opp: true },
     { key: 'actStl',  type: 'steal',    opp: false },
-    { key: 'actAst',  type: 'assist',   opp: false },
+    { key: 'actPass', type: 'pass',     opp: false },
     { key: 'actBlk',  type: 'block',    opp: false }
   ],
   FOUL: { key: 'actFoul', type: 'foul', opp: true },
@@ -129,7 +129,7 @@ const GameUI = {
     r.q.disabled = !regular;
 
     this.acts.forEach(a => { a.el.textContent = I18N.t(a.key); });
-    r.undo.disabled = Game.events.length === 0;
+    r.undo.disabled = Game.events.length === 0 && !Game.pendingPass;
     this.renderClock();
     this.renderLog();
   },
@@ -143,6 +143,14 @@ const GameUI = {
   renderLog() {
     const log = this.r.log;
     log.innerHTML = '';
+    if (Game.pendingPass) {                          // пас ждёт броска
+      const pp = Team.player(Game.pendingPass.playerId);
+      const wait = mk('div', 'log__item log__item--pending');
+      wait.append(mk('div', 'log__head', this.actLabel('actPass')),
+        mk('div', '', pp ? '#' + pp.num + ' ' + Team.shortName(pp) : ''),
+        mk('div', 'log__dim', I18N.t('passWait')));
+      log.appendChild(wait);
+    }    
     const ev = Game.events;
     for (let i = ev.length - 1; i >= Math.max(0, ev.length - 8); i--) {
       log.appendChild(this.logItem(ev, i));
@@ -166,7 +174,7 @@ const GameUI = {
     if (e.type !== 'shot') {
       let key = null;
       if (e.type === 'rebound') key = e.kind === 'off' ? 'actOreb' : 'actDreb';
-      else key = { turnover: 'actTo', steal: 'actStl', assist: 'actAst', block: 'actBlk', foul: 'actFoul' }[e.type];
+      else key = { turnover: 'actTo', steal: 'actStl', assist: 'actAst', potential: 'actPotential', block: 'actBlk', foul: 'actFoul' }[e.type];
       if (!key) return item;
       item.appendChild(mk('div', 'log__head', this.actLabel(key)));
       if (e.team === 'us') {
@@ -433,6 +441,11 @@ const GameUI = {
   },
 
   recordAction(a, team, id) {
+    if (a.type === 'pass') {                         // пас: ассист или потенциальный ассист решает бросок
+      Game.pass(id);
+      this.closeFlow();
+      return;
+    }
     const data = { team: team, playerId: id };
     if (a.kind) data.kind = a.kind;
     Game.addEvent(a.type, data);

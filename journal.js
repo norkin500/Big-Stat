@@ -26,6 +26,7 @@ const Journal = {
     { type: 'turnover', key: 'actTo' },
     { type: 'steal', key: 'actStl', usOnly: true },
     { type: 'assist', key: 'actAst', usOnly: true },
+    { type: 'potential', key: 'actPotential', usOnly: true },    
     { type: 'block', key: 'actBlk', usOnly: true },
     { type: 'foul', key: 'actFoul' }
   ],
@@ -86,6 +87,18 @@ const Journal = {
       }
     });
     return out;
+  },
+
+  // После правки броска: связанный ассист или потенциальный ассист подстраивается
+  // (попал: ассист, мимо: потенциальный ассист) или удаляется, если связь больше невозможна
+  relink(shot) {
+    const ok = shot.type === 'shot' && shot.team === 'us' && (shot.pts === 2 || shot.pts === 3) && shot.playerId != null;
+    this.rec.events = this.rec.events.filter(x => {
+      if (x.shotId !== shot.id) return true;
+      if (!ok || x.playerId === shot.playerId) return false;
+      x.type = shot.made ? 'assist' : 'potential';
+      return true;
+    });
   },
 
   // Записать журнал в матч на телефоне
@@ -176,6 +189,7 @@ const Journal = {
     const e = this.rec.events.find(x => x.id === ed.id);
     if (e && this.valid()) {
       const a = this.ACTIONS[ed.act];
+      if (this.editKey(ed) !== ed.start) { delete e.shotId; delete e.by; }   // правка связанного ассиста: связь снимается      
       e.team = ed.team;
       e.playerId = ed.team === 'us' ? ed.playerId : null;
       e.type = a.type;
@@ -188,6 +202,7 @@ const Journal = {
         delete e.pts; delete e.made; delete e.x; delete e.y;
         if (a.kind) e.kind = a.kind; else delete e.kind;
       }
+      this.relink(e);      
       this.persist();
     }
     this.closeEdit(false);
@@ -195,8 +210,10 @@ const Journal = {
 
   deleteEdit() {
     if (!confirm(I18N.t('jrDeleteConfirm'))) return;
-    const i = this.rec.events.findIndex(x => x.id === this.edit.id);
+    const id = this.edit.id;
+    const i = this.rec.events.findIndex(x => x.id === id);
     if (i >= 0) this.rec.events.splice(i, 1);
+    this.rec.events = this.rec.events.filter(x => x.shotId !== id);   // ассисты, связанные с удалённым броском
     this.persist();
     this.closeEdit(false);
   },
