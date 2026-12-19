@@ -172,9 +172,8 @@ body {
 }
 
 @media (orientation: portrait) {
-  .rotate-warning { display: flex; }
+  body.is-game .rotate-warning { display: flex; }
 }
-
 
 /* =====================================================
    ШАГ 3А: экраны, карточки, игра, окна
@@ -1066,3 +1065,35 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
    ПАС (ожидание броска) в ленте действий.
    ===================================================== */
 .log__item--pending { border: 1px dashed var(--color-accent); border-radius: 10px; }
+
+
+
+/* =====================================================
+   ВЕРТИКАЛЬНЫЙ РЕЖИМ (меню, профили, статистика).
+   Только когда телефон держат вертикально. Игра остаётся
+   горизонтальной: на её экране просьба повернуть телефон.
+   ===================================================== */
+@media (orientation: portrait) {
+  /* Шапка: назад и кнопки справа в первой строке, название во второй (оно больше не обрезается) */
+  .menu__head { flex-wrap: wrap; row-gap: var(--space-xs, 4px); }
+  .menu__head > :last-child { margin-left: auto; }
+  #screenMenu .menu__head .menu__title,
+  #screenSetup .setup__head .menu__title { position: static; order: 3; flex: 1 0 100%; text-align: left; pointer-events: auto; }
+  .menu__spacer { display: none; }
+
+  /* «Новая игра»: название соперника на отдельной строке */
+  .setup__head { flex-wrap: wrap; }
+  .setup__head .field { order: 5; flex: 1 0 100%; }
+  .setup__head .setup__count { margin-left: auto; }
+
+  /* Окно выбора показателя: 3 колонки вместо 4 */
+  :root { --metric-columns: 3; }
+
+  /* Страница «Команды»: карточка по высоте содержимого, без огромной пустой рамки */
+  .team-row { align-items: flex-start; }
+
+  /* Карта бросков из «Статистики игры»: панель кнопок сверху, корт на всю ширину под ней */
+  .flow--map { flex-direction: column; overflow-y: auto; justify-content: flex-start; }
+  .flow--map .flow__side { flex: 0 0 auto; overflow: visible; }
+  .flow--map .court-box { flex: 0 0 auto; height: auto; width: 100%; }
+}
