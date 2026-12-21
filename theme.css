@@ -1117,3 +1117,12 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 .lf__chips { display: flex; gap: var(--space-sm); overflow-x: auto; }
 .lf__chips .btn { white-space: nowrap; }
 .lf__sub { color: var(--color-text-dim); font-size: var(--font-size-log); }
+
+
+
+/* ---------- Главная: шестерёнка; экран «Настройки» ---------- */
+.menu__gear { position: absolute; top: var(--space-sm); left: var(--space-md); flex: 0 0 auto; padding: 0 var(--space-lg); }
+.set { width: min(520px, 100%); align-self: center; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) 0; }
+.set .btn { width: 100%; }
+.set__hint { margin: 0 0 var(--space-md); color: var(--color-text-dim); font-size: var(--font-size-log); text-align: center; }
+.set__now { margin: var(--space-sm) 0 0; color: var(--color-text-dim); font-size: var(--font-size-log); text-align: center; }

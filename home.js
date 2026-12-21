@@ -44,6 +44,7 @@ const Home = {
     else if (this.view === 'mdetail') n = Matchups.buildDetail();
     else if (this.view === 'journal') n = Journal.build();
     else if (this.view === 'jredit') n = Journal.buildEdit();
+    else if (this.view === 'settings') n = Backup.buildSettings();
     else n = this.buildHome();
     box.appendChild(n);
     LeagueFilter.decorate(this.view, n);    
@@ -82,6 +83,10 @@ const Home = {
     lang.appendChild(Icon.text('globe', I18N.current.toUpperCase()));
     lang.addEventListener('click', () => this.pickLang());
     w.appendChild(lang);
+    const gear = mk('button', 'btn btn--pill menu__gear');
+    gear.appendChild(Icon.el('settings'));
+    gear.addEventListener('click', () => this.show('settings'));
+    w.appendChild(gear);
     return w;
   },
 
