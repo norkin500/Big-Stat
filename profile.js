@@ -300,6 +300,11 @@ const Profile = {
       Team.use(teamId);
       Home.startPlayerEdit(p, () => Home.show('profile', teamId, p.id));
     });
+    if (r.gp) {
+      const share = Icon.btn('btn btn--fixed', 'share');
+      share.addEventListener('click', () => ProfilePdf.open(teamId, p));
+      right.appendChild(share);
+    }
     right.appendChild(edit);
     w.appendChild(Home.head(I18N.t('profile'), () => Home.show('roster', teamId), right));
 

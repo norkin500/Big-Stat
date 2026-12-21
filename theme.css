@@ -1092,8 +1092,28 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
   /* Страница «Команды»: карточка по высоте содержимого, без огромной пустой рамки */
   .team-row { align-items: flex-start; }
 
+  /* iPhone: верх приложения не уходит под строку состояния и «остров» (в горизонтали её нет) */
+  body { padding-top: env(safe-area-inset-top); }
+  .overlay { padding-top: max(var(--space-sm), env(safe-area-inset-top)); }
+
   /* Карта бросков из «Статистики игры»: панель кнопок сверху, корт на всю ширину под ней */
   .flow--map { flex-direction: column; overflow-y: auto; justify-content: flex-start; }
   .flow--map .flow__side { flex: 0 0 auto; overflow: visible; }
   .flow--map .court-box { flex: 0 0 auto; height: auto; width: 100%; }
 }
+
+/* ---------- «Новая игра»: шаг «Соперник» ---------- */
+.setup__form { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-md); }
+.setup__opp { display: flex; align-items: center; gap: var(--space-sm); }
+.setup__opp .team-card__logo { --team-logo-size: 40px; font-size: 16px; }
+.setup__row { display: flex; align-items: center; gap: var(--space-sm); }
+.setup__row .setup__opts { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; overflow: visible; }
+.setup__label { flex: 0 0 auto; min-width: 56px; color: var(--color-text-dim); font-size: var(--font-size-aux); }
+.setup__row .field[type="date"] { flex: 0 0 auto; width: 180px; }
+
+
+/* ---------- Фильтр лиг: кнопки под шапкой экрана ---------- */
+.lf { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) 0; }
+.lf__chips { display: flex; gap: var(--space-sm); overflow-x: auto; }
+.lf__chips .btn { white-space: nowrap; }
+.lf__sub { color: var(--color-text-dim); font-size: var(--font-size-log); }

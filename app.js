@@ -59,7 +59,7 @@ const App = {
     Game.id = Games.newId();
     Game.status = 'live';
     Game.teamId = t.id;
-    Game.created = Date.now();
+    Game.created = League.createdFrom(Team.matchDate);
     Game.snapshot = {
       name: t.name,
       players: t.players.map(p => ({ id: p.id, num: p.num, first: p.first, last: p.last }))
@@ -68,7 +68,7 @@ const App = {
     Game.startLineup = Game.onCourt.slice();
     Game.roster = t.roster.slice();
     Game.venue = Team.venue;
-    Game.league = (t.league || '').trim();
+    Game.league = (Team.matchLeague || '').trim();
     Game.save();
     this.showScreen('game');
     GameUI.render();

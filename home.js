@@ -46,6 +46,7 @@ const Home = {
     else if (this.view === 'jredit') n = Journal.buildEdit();
     else n = this.buildHome();
     box.appendChild(n);
+    LeagueFilter.decorate(this.view, n);    
   },
 
   // Заголовок: назад, название, правая кнопка (или пустое место)
@@ -117,7 +118,7 @@ const Home = {
 
     const info = mk('div', 'team-card__info');
     info.appendChild(mk('div', 'team-card__name', name));
-    info.appendChild(mk('div', 'team-card__record', Games.record(t.id)));
+info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)));
     const sub = [t.league, t.season].filter(Boolean).join(' · ');
     if (sub) info.appendChild(mk('div', 'team-card__sub', sub));
     info.appendChild(mk('div', 'team-card__sub', I18N.t('playersCount', { n: t.players.length })));

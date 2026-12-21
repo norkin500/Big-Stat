@@ -100,7 +100,9 @@ const Team = {
     this.team = this.list.find(t => t.id === id) || null;
     this.oppName = '';
     this.venue = 'home';
-    this.step = 1;         // 1: заявка на игру, 2: стартовая пятёрка
+    this.step = 1;         // 1: соперник, 2: заявка на игру, 3: стартовая пятёрка
+    this.matchLeague = League.defaultFor(id);   // лига матча: как в прошлый раз
+    this.matchDate = League.today();            // дата матча: сегодня
     const ids = this.team ? this.team.players.map(p => p.id) : [];
     // id игрока не повторяется никогда: учитываем и удалённых игроков из сохранённых матчей
     const old = [];
@@ -172,101 +174,8 @@ const Team = {
   },
 
   // Экран «Новая игра»: шаг 1 (заявка, соперник), шаг 2 (пятёрка)
-  render() {
-    const box = document.getElementById('screenSetup');
-    const t = this.team;
-    if (!t) { Home.show('home'); return; }
-    const oldCards = box.querySelector('.cards');
-    const top = this.setupTop != null ? this.setupTop : (oldCards ? oldCards.scrollTop : 0);
-    this.setupTop = null;
-    box.innerHTML = '';
-    const step1 = this.step === 1;
-
-    const wrap = mk('div', 'setup');
-    const head = mk('div', 'setup__head');
-
-    const back = Icon.btn('btn btn--fixed', 'back');
-    back.addEventListener('click', () => {
-      if (step1) Home.show('pick');
-      else { this.step = 1; this.render(); }
-    });
-    head.appendChild(back);
-
-    if (step1) {
-      let logo = Images.oppLogo(this.oppName, true, this.oppDisplay());
-      const f2 = mk('input', 'field');
-      f2.value = this.oppName;
-      f2.placeholder = I18N.t('oppTeamName');
-      f2.addEventListener('input', () => {
-        this.oppName = f2.value;
-        const next = Images.oppLogo(this.oppName, true, this.oppDisplay());
-        logo.replaceWith(next);
-        logo = next;
-      });
-      const count = mk('span', 'setup__count',
-        I18N.t('rosterCount', { n: t.roster.length, max: Game.config.rosterMax }));
-      const next = mk('button', 'btn btn--primary', I18N.t('next'));
-      next.disabled = t.roster.length < 5;
-      next.addEventListener('click', () => {
-        t.starters = t.starters.filter(id => t.roster.includes(id));
-        this.step = 2;
-        this.render();
-      });
-      head.append(logo, f2, count, next);
-    } else {
-      const title = mk('div', 'menu__title', I18N.t('startersTitle'));
-      const count = mk('span', 'setup__count', I18N.t('startersCount', { n: t.starters.length }));
-      const go = mk('button', 'btn btn--primary', I18N.t('startGame'));
-      go.disabled = t.starters.length !== 5;
-      go.addEventListener('click', () => App.startGame());
-      head.append(title, count, go);
-    }
-
-    wrap.appendChild(head);
-
-    if (step1) {
-      const opts = mk('div', 'setup__opts');
-      [['home', 'venueHome'], ['away', 'venueAway']].forEach(([v, key]) => {
-        const b = mk('button', 'btn btn--sm btn--auto' + (this.venue === v ? ' btn--active' : ''), I18N.t(key));
-        b.addEventListener('click', () => { this.venue = v; this.render(); });
-        opts.appendChild(b);
-      });
-      t.opponents.forEach(name => {
-        const b = mk('button', 'btn btn--sm btn--auto', name);
-        b.addEventListener('click', () => { this.oppName = name; this.render(); });
-        opts.appendChild(b);
-      });
-      wrap.appendChild(opts);
-    }
-
-    wrap.appendChild(mk('p', 'hint', I18N.t(step1 ? 'rosterPickHint' : 'setupHint')));
-
-    const cards = mk('div', 'cards');
-    this.sorted().forEach(p => {
-      if (!step1 && !t.roster.includes(p.id)) return;
-      const selected = step1 ? t.roster.includes(p.id) : t.starters.includes(p.id);
-      const c = mk('button', 'card' + (selected ? ' card--selected' : ''));
-      c.appendChild(mk('span', 'card__num', '#' + p.num));
-      c.appendChild(mk('span', 'card__name', ((p.first || '') + '\n' + (p.last || '')).trim()));
-      const ph = Images.badge('player:' + t.id + ':' + p.id);
-      if (ph) c.appendChild(ph);
-      bindPress(c,
-        () => (step1 ? this.toggleRoster(p.id) : this.toggleStarter(p.id)),
-        () => this.editFromSetup(p));
-      cards.appendChild(c);
-    });
-    if (step1) {
-      const add = mk('button', 'card card--add');
-      add.appendChild(Icon.span('card__num', 'plus'));
-      add.appendChild(mk('span', 'card__name', I18N.t('addPlayer')));
-      add.addEventListener('click', () => this.editFromSetup(null));
-      cards.appendChild(add);
-    }
-    wrap.appendChild(cards);
-
-    box.appendChild(wrap);
-    cards.scrollTop = top;
-  },
+    // Экран «Новая игра» рисует Setup (setup.js): 1 соперник, 2 заявка, 3 пятёрка
+  render() { Setup.render(); },
 
   // Экран «Добавить / изменить игрока» (p = null: новый). back: куда вернуться
   editPlayer(p, back) { Home.startPlayerEdit(p, back); },

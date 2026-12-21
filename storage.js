@@ -46,8 +46,9 @@ const Games = {
   },
 
   // Матчи команды, новые сверху
-  byTeam(teamId) {
-    return this.list.filter(r => r.teamId === teamId).sort((a, b) => b.created - a.created);
+  byTeam(teamId, all) {
+    const f = all ? null : LeagueFilter.test(teamId);        // выбранная лига (null: все матчи)
+    return this.list.filter(r => r.teamId === teamId && (!f || f(r))).sort((a, b) => b.created - a.created);
   },
 
   remove(id) {
@@ -67,10 +68,12 @@ const Games = {
   },
 
   // Рекорд команды «победы-поражения» по завершённым матчам (venue: 'home' / 'away', без него все)
-  record(teamId, venue) {
+  record(teamId, venue, all) {
     let w = 0, l = 0;
+    const f = all ? null : LeagueFilter.test(teamId);        // выбранная лига (null: все матчи)
     this.list.forEach(r => {
       if (r.teamId !== teamId || r.status !== 'done') return;
+      if (f && !f(r)) return;
       if (venue && r.venue !== venue) return;
       const s = this.score(r);
       if (s.us > s.opp) w++; else if (s.us < s.opp) l++;
