@@ -10,6 +10,8 @@ const Shotmap = {
   recId: null,
   filter: 0,          // 0 = все, 2, 3
   playerId: null,     // null = вся команда
+  mode: 'dots',       // 'dots' точки | 'zones' зоны
+  base: [],           // с чем сравнивать зоны  
 
   // Броски команды (2pt и 3pt) с учётом фильтра и игрока
   list(rec, team, pid) {
@@ -53,7 +55,8 @@ const Shotmap = {
     const box = mk('div', 'court-box');
     col.append(head, box, mk('div', 'map__summary', this.summaryText(list)));
     const court = Court.create(box);
-    court.showShots(list, '--shotmap-mark-radius');
+    if (this.mode === 'zones') Zones.draw(court, list, this.base);
+    else court.showShots(list, '--shotmap-mark-radius');
     return col;
   },
 
@@ -71,14 +74,24 @@ const Shotmap = {
     });
     sec.appendChild(filters);
 
+    const modes = mk('div', 'btn-row shotmap__filters');
+    [['dots', 'mapDots'], ['zones', 'mapZones']].forEach(([m, key]) => {
+      const b = mk('button', 'btn btn--sm' + (this.mode === m ? ' btn--active' : ''), I18N.t(key));
+      b.addEventListener('click', () => { this.mode = m; redo(); });
+      modes.appendChild(b);
+    });
+    sec.appendChild(modes);
+    this.base = Zones.baseShots(rec);    
+
     const p = this.playerId != null ? rec.snapshot.players.find(x => x.id === this.playerId) : null;
     const usLabel = p ? '#' + p.num + ' ' + Team.shortName(p) : Matchup.ourName(rec);
-    const cols = mk('div', 'shotmap');
+    const cols = mk('div', 'shotmap' + (this.mode === 'zones' ? ' shotmap--zones' : ''));
     cols.append(
       this.column(usLabel, 'map__label map__label--btn', this.list(rec, 'us', this.playerId), () => this.pickPlayer(rec, redo)),
       this.column(Home.oppOf(rec), 'map__label map__label--opp', this.list(rec, 'opp'), null)
     );
     sec.appendChild(cols);
+    if (this.mode === 'zones') sec.appendChild(Zones.legend());    
     return sec;
   }
 };

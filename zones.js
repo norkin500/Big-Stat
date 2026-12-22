@@ -53,6 +53,53 @@ const Zones = {
       .map(r => r.events.filter(e => e.type === 'shot' && e.pts !== 1)));
   },
 
+  // С чем сравнивать в отчёте одного матча: все матчи его лиги (без лиги: все матчи)
+  baseShots(rec) {
+    const k = League.key(rec.league);
+    const recs = Games.list.filter(r => r.teamId === rec.teamId && r.status === 'done' && r.id !== rec.id &&
+      (!k || League.key(r.league) === k)).concat(rec);
+    return [].concat(...recs.map(r => r.events.filter(e => e.type === 'shot' && e.pts !== 1)));
+  },
+
+  // ---------- Для PDF (холст в сантиметрах площадки) ----------
+  // Заливка зон (до линий площадки)
+  paintFills(ctx, list, all) {
+    const mine = this.count(list), base = this.count(all);
+    Object.keys(mine).forEach(k => {
+      ctx.fillStyle = Pdf.v('--zone-' + this.level(mine[k], base[k]), '#888');
+      ctx.fill(new Path2D(this.LIST[k].d));
+    });
+  },
+
+  // Подписи (после линий)
+  paintLabels(ctx, list, font) {
+    const mine = this.count(list);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.fillStyle = '#fff';
+    const text = (s, x, y) => { ctx.strokeText(s, x, y); ctx.fillText(s, x, y); };
+    Object.keys(mine).forEach(k => {
+      const z = this.LIST[k], c = mine[k], pct = Stats.fmtPct(c.m, c.a);
+      ctx.save();
+      ctx.translate(z.x, z.y);
+      if (z.v) {
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = '700 60px ' + font;
+        text(c.m + '/' + c.a + ' · ' + pct, 0, 0);
+      } else {
+        ctx.font = '700 76px ' + font;
+        text(c.m + '/' + c.a, 0, -42);
+        text(pct, 0, 42);
+      }
+      ctx.restore();
+    });
+    ctx.restore();
+  },
+
   // Уровень 1 (намного хуже) .. 5 (намного лучше); разница в процентных пунктах
   level(mine, base) {
     const d = (mine.m / mine.a - base.m / base.a) * 100;

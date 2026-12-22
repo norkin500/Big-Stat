@@ -277,12 +277,13 @@ const Pdf = {
     return rec.events.filter(e => e.type === 'shot' && e.team === team && e.pts !== 1);
   },
 
-  court(ctx, T, x, y, w, list) {
+  court(ctx, T, x, y, w, list, all) {
     const k = w / Court.VW;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(k, k);
     ctx.translate(Court.M, Court.M);
+    if (all) Zones.paintFills(ctx, list, all);    
     ctx.strokeStyle = T.court;
     ctx.fillStyle = T.court;
     ctx.lineWidth = T.courtLw / k;
@@ -294,6 +295,7 @@ const Pdf = {
     ctx.fillRect(480, 260, 25, 50);
     ctx.fillRect(995, 260, 25, 50);
 
+    if (all) { Zones.paintLabels(ctx, list, T.font); ctx.restore(); return; }
     const r = T.shotR;
     list.forEach(e => {
       if (e.x === null || e.x === undefined || e.y === null || e.y === undefined) return;
@@ -317,7 +319,8 @@ const Pdf = {
   maps(ctx, T, rec, y) {
     let w = (this.W - 2 * this.M - this.GAP) / 2;
     const labelH = 14;
-    const avail = this.H - this.M - y - labelH;
+    const legendH = 16;
+    const avail = this.H - this.M - y - labelH - legendH;
     w = Math.min(w, avail * Court.VW / Court.VH);       // если места мало, корт уменьшается
     const h = w * Court.VH / Court.VW;
     const full = (this.W - 2 * this.M - this.GAP) / 2;
@@ -329,8 +332,18 @@ const Pdf = {
       const x = x0 + (full - w) / 2;
       this.txt(ctx, T, name, x, y + T.fSection, { size: T.fSection, bold: true, color: color, maxW: w * 0.55 });
       this.txt(ctx, T, text, x + w, y + T.fSection, { size: T.fChart, color: T.dim, align: 'right' });
-      this.court(ctx, T, x, y + labelH, w, list);
+      this.court(ctx, T, x, y + labelH, w, list, Zones.baseShots(rec));
     });
+
+    // Шкала цветов под площадками
+    const ly = y + labelH + h + 11, mid = this.W / 2 - 90;
+    this.txt(ctx, T, I18N.t('zoneWorse'), mid - 4, ly, { size: 7, color: T.dim, align: 'right' });
+    [1, 2, 3, 4, 5].forEach((n, i) => {
+      ctx.fillStyle = this.v('--zone-' + n, '#888');
+      ctx.fillRect(mid + i * 13, ly - 6, 11, 7);
+    });
+    const better = I18N.t('zoneBetter') + '  ·  ' + I18N.t('zoneHint');
+    this.txt(ctx, T, better, mid + 68, ly, { size: 7, color: T.dim, maxW: this.W - this.M - mid - 68 });
   },
 
   // ---------- Страница -> PDF ----------
