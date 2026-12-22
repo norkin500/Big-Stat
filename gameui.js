@@ -62,8 +62,14 @@ const GameUI = {
     const clockRow = mk('div', 'clock-row');
     this.r.q = mk('button', 'btn btn--fixed');
     this.r.q.addEventListener('click', () => this.nextPeriod());
-    this.r.clock = mk('button', 'clock');
-    this.r.clock.addEventListener('click', () => Game.toggle());
+    // Поверх времени невидимый переключатель iPhone: от касания идёт лёгкий щелчок
+    this.r.clock = mk('label', 'clock');
+    this.r.clockText = mk('span');
+    const tick = mk('input', 'clock__tick');
+    tick.type = 'checkbox';
+    tick.setAttribute('switch', '');
+    tick.addEventListener('change', () => Game.toggle());
+    this.r.clock.append(this.r.clockText, tick);
     const edit = Icon.btn('btn btn--fixed', 'edit');
     edit.addEventListener('click', () => this.editClock());
     clockRow.append(this.r.q, this.r.clock, edit);
@@ -135,7 +141,7 @@ const GameUI = {
   },
 
   renderClock() {
-    this.r.clock.textContent = Game.formatClock(Game.clockMs);
+    this.r.clockText.textContent = Game.formatClock(Game.clockMs);
     this.r.clock.classList.toggle('timer--running', Game.running);
   },
 
@@ -309,7 +315,7 @@ const GameUI = {
   // Шаг 2: корт на весь экран
   showCourt() {
     const f = this.flow;
-    const box = mk('div', 'flow flow--court');
+    const box = mk('div', 'flow flow--court ' + (f.made ? 'flow--hit' : 'flow--miss'));
     const side = mk('div', 'flow__side');
     side.appendChild(mk('div', 'flow__title', I18N.t('pickSpot')));
     const skip = mk('button', 'btn', I18N.t('skipSpot'));

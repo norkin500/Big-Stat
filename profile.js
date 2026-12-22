@@ -112,6 +112,7 @@ const Profile = {
       Object.assign({ key: 'tFt' }, shot(r.m1, r.a1)),
       { key: 'tReb', text: f(r.dreb + r.oreb) },
       { key: 'tAst', text: f(r.ast) },
+      { key: 'pfPotential', text: f(r.potential) },      
       { key: 'tStl', text: f(r.stl) },
       { key: 'tBlk', text: f(r.blk) },
       { key: 'tTo', text: f(r.to) },

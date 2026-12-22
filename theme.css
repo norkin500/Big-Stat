@@ -1126,3 +1126,23 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 .set .btn { width: 100%; }
 .set__hint { margin: 0 0 var(--space-md); color: var(--color-text-dim); font-size: var(--font-size-log); text-align: center; }
 .set__now { margin: var(--space-sm) 0 0; color: var(--color-text-dim); font-size: var(--font-size-log); text-align: center; }
+
+
+/* ---------- Щелчок на таймере и неоновая площадка ---------- */
+:root {
+  --court-glow-near: 3px;
+  --court-glow-mid: 9px;
+  --court-glow-far: 20px;
+}
+.clock { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.clock__tick { position: absolute; opacity: 0; pointer-events: none; }
+.flow--hit { --court-neon: var(--color-hit); }
+.flow--miss { --court-neon: var(--color-miss); }
+.flow--hit .court-line, .flow--miss .court-line { stroke: var(--court-neon); }
+.flow--hit .court-block, .flow--miss .court-block, .flow--hit .shot-dot, .flow--miss .shot-dot { fill: var(--court-neon); }
+.flow--hit .court-svg, .flow--miss .court-svg {
+  overflow: visible;
+  filter: drop-shadow(0 0 var(--court-glow-near) var(--court-neon))
+          drop-shadow(0 0 var(--court-glow-mid) var(--court-neon))
+          drop-shadow(0 0 var(--court-glow-far) var(--court-neon));
+}

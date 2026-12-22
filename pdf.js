@@ -167,7 +167,17 @@ const Pdf = {
       line(k, p ? '#' + p.num + ' ' + Team.shortName(p) : '?', r, false, starters.has(r.id));
     });
     line(rows.length, I18N.t('statsTotal'), tot, true, false);
-    return y + T.row * (rows.length + 2) + 12;
+
+    // Строка соперника: только командные цифры. Минуты, +/- и эффективность: прочерк
+    const opp = Matchup.calc(rec.events, 'opp');
+    const oy = y + T.row * (rows.length + 2);
+    this.txt(ctx, T, Home.oppOf(rec), x0, oy + base, { bold: true, color: T.opp, maxW: nameW - 6 });
+    cols.forEach((c, i) => {
+      const none = i === 0 || i >= cols.length - 2;
+      this.txt(ctx, T, none ? '-' : c.g(opp, true), cx(i), oy + base, { bold: c.bold, color: c.dim || none ? T.dim : T.text, align: 'center' });
+    });
+    this.hline(ctx, T, x0, x1, oy + T.row, T.dim);
+    return y + T.row * (rows.length + 3) + 12;
   },
 
   // ---------- График: счёт или разница ----------

@@ -21,7 +21,7 @@ const Stats = {
     const get = (id) => rows[id] || (rows[id] = {
       id: id, min: 0, pm: 0, since: null, pts: 0,
       m1: 0, a1: 0, m2: 0, a2: 0, m3: 0, a3: 0,
-      dreb: 0, oreb: 0, ast: 0, stl: 0, blk: 0, to: 0, foul: 0
+      dreb: 0, oreb: 0, ast: 0, potential: 0, stl: 0, blk: 0, to: 0, foul: 0
     });
 
     const court = new Set(src.startLineup);
@@ -60,6 +60,7 @@ const Stats = {
       const r = get(e.playerId);
       if (e.type === 'rebound') r[e.kind === 'off' ? 'oreb' : 'dreb']++;
       else if (e.type === 'assist') r.ast++;
+      else if (e.type === 'potential') r.potential++;      
       else if (e.type === 'steal') r.stl++;
       else if (e.type === 'block') r.blk++;
       else if (e.type === 'turnover') r.to++;

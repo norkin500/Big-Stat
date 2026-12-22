@@ -15,7 +15,7 @@ const Season = {
   sort: { key: null, dir: 0 }, // как в Stats: 1 тап убыв., 2 возр., 3 как было
   data: null,                  // { teamId, games, rows }
 
-  FIELDS: ['min', 'pm', 'pts', 'm1', 'a1', 'm2', 'a2', 'm3', 'a3', 'dreb', 'oreb', 'ast', 'stl', 'blk', 'to', 'foul'],
+  FIELDS: ['min', 'pm', 'pts', 'm1', 'a1', 'm2', 'a2', 'm3', 'a3', 'dreb', 'oreb', 'ast', 'potential', 'stl', 'blk', 'to', 'foul'],
 
   // Открыть таблицу сезона команды
   open(teamId) {
