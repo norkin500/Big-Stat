@@ -13,6 +13,7 @@
 const Profile = {
   mode: 'avg',       // 'avg' | 'total'
   filter: 0,         // карта бросков: 0 = все, 2, 3
+  mapMode: 'dots',   // 'dots' точки | 'zones' зоны  
   playerId: null,
 
   // Открыть профиль (из «Состав»)
@@ -260,12 +261,26 @@ const Profile = {
     });
     sec.appendChild(filters);
 
+    const modes = mk('div', 'btn-row shotmap__filters');
+    [['dots', 'mapDots'], ['zones', 'mapZones']].forEach(([m, key]) => {
+      const b = mk('button', 'btn btn--sm' + (this.mapMode === m ? ' btn--active' : ''), I18N.t(key));
+      b.addEventListener('click', () => { this.mapMode = m; redo(); });
+      modes.appendChild(b);
+    });
+    sec.appendChild(modes);
+
     const list = this.shots(teamId, pid).filter(e => !this.filter || e.pts === this.filter);
     const wrap = mk('div', 'pf-map__court');
     const box = mk('div', 'court-box');
     wrap.append(box, mk('div', 'map__summary', this.summaryText(list)));
     sec.appendChild(wrap);
-    Court.create(box).showShots(list, '--shotmap-mark-radius');
+    const court = Court.create(box);
+    if (this.mapMode === 'zones') {
+      Zones.draw(court, list, Zones.allShots(teamId));
+      wrap.appendChild(Zones.legend());
+    } else {
+      court.showShots(list, '--shotmap-mark-radius');
+    }
     return sec;
   },
 

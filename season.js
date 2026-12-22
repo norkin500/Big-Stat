@@ -229,6 +229,7 @@ const Season = {
       tile('teamPtsOpp', Matchup.fmt(pa, n)));
     box.append(mk('p', 'hint', I18N.t('mhAvgSub', { n: n }) + '. ' + I18N.t('tilesHint')), grid);
     box.appendChild(Advanced.build(games, I18N.t('advOpps')));
+    box.appendChild(Zones.section(teamId));    
     return box;
   },
 

@@ -1146,3 +1146,29 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
           drop-shadow(0 0 var(--court-glow-mid) var(--court-neon))
           drop-shadow(0 0 var(--court-glow-far) var(--court-neon));
 }
+
+
+/* ---------- Карта бросков по зонам ---------- */
+:root {
+  --zone-1: #7d1712;
+  --zone-2: #e0453a;
+  --zone-3: #d9a918;
+  --zone-4: #2a9d47;
+  --zone-5: #0b5d2a;
+}
+.zone { stroke: none; }
+.zone--1 { fill: var(--zone-1); }
+.zone--2 { fill: var(--zone-2); }
+.zone--3 { fill: var(--zone-3); }
+.zone--4 { fill: var(--zone-4); }
+.zone--5 { fill: var(--zone-5); }
+.zone-label { fill: #fff; font-size: 62px; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 8px; }
+.zone-label--v { font-size: 50px; }
+.zone-legend { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); font-size: 12px; opacity: 0.7; text-align: center; }
+.zone-legend__row { display: flex; align-items: center; gap: 4px; }
+.zone-legend__box { width: 18px; height: 12px; border-radius: 3px; }
+.zone-bg--1 { background: var(--zone-1); }
+.zone-bg--2 { background: var(--zone-2); }
+.zone-bg--3 { background: var(--zone-3); }
+.zone-bg--4 { background: var(--zone-4); }
+.zone-bg--5 { background: var(--zone-5); }

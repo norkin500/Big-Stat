@@ -1,0 +1,135 @@
+/* =====================================================
+   КАРТА БРОСКОВ ПО ЗОНАМ (9 зон).
+   Цвет зоны: процент игрока против среднего в той же зоне
+   по всем броскам обеих команд (матчи выбранной лиги).
+   Зона без бросков не красится. 2pt или 3pt берётся из записи
+   броска, а место только решает, в какой зоне он окажется.
+   Цвета и шрифт подписей: в theme.css (zone*).
+   ===================================================== */
+
+const Zones = {
+  // d: контур зоны, x/y: место подписи (сантиметры площадки), v: вертикально
+  LIST: {
+    c3l:   { d: 'M0 0 H90 V299 H0 Z', x: 45, y: 150, v: true },
+    c3r:   { d: 'M1410 0 H1500 V299 H1410 Z', x: 1455, y: 150, v: true },
+    t3l:   { d: 'M0 299 H90 A675 675 0 0 0 475.5 774.1 L197 1400 H0 Z', x: 190, y: 850 },
+    t3c:   { d: 'M475.5 774.1 A675 675 0 0 0 1024.5 774.1 L1303 1400 H197 Z', x: 750, y: 1080 },
+    t3r:   { d: 'M1024.5 774.1 A675 675 0 0 0 1410 299 H1500 V1400 H1303 Z', x: 1310, y: 850 },
+    paint: { d: 'M505 0 H995 V580 H505 Z', x: 750, y: 400 },
+    m2l:   { d: 'M90 0 H505 V580 L411.4 741.4 A675 675 0 0 1 90 299 Z', x: 300, y: 330 },
+    m2c:   { d: 'M505 580 H995 L1088.6 741.4 A675 675 0 0 1 411.4 741.4 Z', x: 750, y: 700 },
+    m2r:   { d: 'M995 0 H1410 V299 A675 675 0 0 1 1088.6 741.4 L995 580 Z', x: 1200, y: 330 }
+  },
+
+  // В какой зоне бросок (null: без точки)
+  zoneOf(e) {
+    if (e.x === null || e.x === undefined || e.y === null || e.y === undefined) return null;
+    const x = e.x * Court.VW - Court.M, y = e.y * Court.VH - Court.M;
+    const a = Math.atan2(x - 750, y - 157.5) * 180 / Math.PI;     // угол от кольца, 0: прямо
+    if (e.pts === 3) {
+      if (y <= 299) return x < 750 ? 'c3l' : 'c3r';
+      return Math.abs(a) <= 24 ? 't3c' : (a < 0 ? 't3l' : 't3r');
+    }
+    if (x >= 505 && x <= 995 && y <= 580) return 'paint';
+    if (y > 580 && Math.abs(a) <= 30.1) return 'm2c';
+    return x < 750 ? 'm2l' : 'm2r';
+  },
+
+  count(list) {
+    const out = {};
+    list.forEach(e => {
+      const z = this.zoneOf(e);
+      if (!z) return;
+      const c = out[z] || (out[z] = { m: 0, a: 0 });
+      c.a++;
+      if (e.made) c.m++;
+    });
+    return out;
+  },
+
+  // Все броски 2pt и 3pt обеих команд в матчах выбранной лиги
+  allShots(teamId) {
+    return [].concat(...Games.byTeam(teamId).filter(r => r.status === 'done')
+      .map(r => r.events.filter(e => e.type === 'shot' && e.pts !== 1)));
+  },
+
+  // Уровень 1 (намного хуже) .. 5 (намного лучше); разница в процентных пунктах
+  level(mine, base) {
+    const d = (mine.m / mine.a - base.m / base.a) * 100;
+    if (d >= 10) return 5;
+    if (d >= 5) return 4;
+    if (d > -5) return 3;
+    if (d > -10) return 2;
+    return 1;
+  },
+
+  el(tag, attrs, text) {
+    const n = document.createElementNS(Court.SVG_NS, tag);
+    Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  },
+
+  // Раскрасить корт: зоны под линиями, подписи поверх
+  draw(court, list, all) {
+    const mine = this.count(list), base = this.count(all);
+    const fills = this.el('g', {});
+    Object.keys(this.LIST).forEach(k => {
+      const z = this.LIST[k], c = mine[k];
+      if (!c) return;
+      fills.appendChild(this.el('path', { d: z.d, class: 'zone zone--' + this.level(c, base[k]) }));
+      const pct = Stats.fmtPct(c.m, c.a);
+      const t = this.el('text', { x: z.x, y: z.y, class: 'zone-label' + (z.v ? ' zone-label--v' : '') });
+      if (z.v) {
+        t.setAttribute('transform', 'rotate(-90 ' + z.x + ' ' + z.y + ')');
+        t.textContent = c.m + '/' + c.a + ' · ' + pct;
+      } else {
+        t.append(this.el('tspan', { x: z.x, dy: '-0.55em' }, c.m + '/' + c.a),
+          this.el('tspan', { x: z.x, dy: '1.1em' }, pct));
+      }
+      court.svg.appendChild(t);
+    });
+    court.svg.insertBefore(fills, court.svg.firstChild);
+  },
+
+  filter: 0,       // карта команды: 0 = все, 2, 3
+
+  // Блок «Карта бросков» на странице команды: все наши игроки вместе
+  section(teamId) {
+    const sec = mk('div', 'mt pf-map');
+    const redo = () => sec.replaceWith(this.section(teamId));
+    sec.appendChild(mk('div', 'mt__title', I18N.t('mapTitle')));
+
+    const filters = mk('div', 'btn-row shotmap__filters');
+    [[0, I18N.t('mapAll')], [2, '2pt'], [3, '3pt']].forEach(([f, text]) => {
+      const b = mk('button', 'btn btn--sm' + (this.filter === f ? ' btn--active' : ''), text);
+      b.addEventListener('click', () => { this.filter = f; redo(); });
+      filters.appendChild(b);
+    });
+    sec.appendChild(filters);
+
+    const all = this.allShots(teamId);
+    const list = all.filter(e => e.team === 'us' && (!this.filter || e.pts === this.filter));
+    const sum = Stats.shotSummary(list);
+    const text = [2, 3].filter(k => !this.filter || this.filter === k)
+      .map(k => I18N.t('mapSummary', { k: k, m: sum[k].m, a: sum[k].a })).join('  ·  ');
+
+    const wrap = mk('div', 'pf-map__court');
+    const box = mk('div', 'court-box');
+    wrap.append(box, mk('div', 'map__summary', text), this.legend());
+    sec.appendChild(wrap);
+    this.draw(Court.create(box), list, all);
+    return sec;
+  },
+
+  // Шкала цветов и пояснение под картой
+  legend() {
+    const box = mk('div', 'zone-legend');
+    const row = mk('div', 'zone-legend__row');
+    row.appendChild(mk('span', '', I18N.t('zoneWorse')));
+    [1, 2, 3, 4, 5].forEach(n => row.appendChild(mk('span', 'zone-legend__box zone-bg--' + n)));
+    row.appendChild(mk('span', '', I18N.t('zoneBetter')));
+    box.append(row, mk('div', '', I18N.t('zoneHint')));
+    return box;
+  }
+};
