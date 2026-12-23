@@ -56,6 +56,7 @@ const Shotmap = {
     col.append(head, box, mk('div', 'map__summary', this.summaryText(list)));
     const court = Court.create(box);
     if (this.mode === 'zones') Zones.draw(court, list, this.base);
+    else if (this.mode === 'heat') Zones.heat(court, list);    
     else court.showShots(list, '--shotmap-mark-radius');
     return col;
   },
@@ -75,7 +76,7 @@ const Shotmap = {
     sec.appendChild(filters);
 
     const modes = mk('div', 'btn-row shotmap__filters');
-    [['dots', 'mapDots'], ['zones', 'mapZones']].forEach(([m, key]) => {
+    [['dots', 'mapDots'], ['zones', 'mapZones'], ['heat', 'mapHeat']].forEach(([m, key]) => {
       const b = mk('button', 'btn btn--sm' + (this.mode === m ? ' btn--active' : ''), I18N.t(key));
       b.addEventListener('click', () => { this.mode = m; redo(); });
       modes.appendChild(b);
@@ -93,7 +94,8 @@ const Shotmap = {
       this.column(Home.oppOf(rec), 'map__label map__label--opp', this.list(rec, 'opp'), null)
     );
     sec.appendChild(cols);
-    if (this.mode === 'zones') sec.appendChild(Zones.legend());    
+    if (this.mode === 'zones') sec.appendChild(Zones.legend());   
+    if (this.mode === 'heat') sec.appendChild(Zones.heatLegend());     
     return sec;
   }
 };

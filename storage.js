@@ -9,7 +9,7 @@ const Games = {
 
   load() {
     try {
-      const s = localStorage.getItem(this.key);
+      const s = Store.get(this.key);
       if (s) {
         const d = JSON.parse(s);
         this.list = d.list || [];
@@ -20,7 +20,7 @@ const Games = {
 
   persist() {
     try {
-      localStorage.setItem(this.key, JSON.stringify({ list: this.list, nextId: this.nextId }));
+      Store.set(this.key, JSON.stringify({ list: this.list, nextId: this.nextId }));
     } catch (e) {}
   },
 

@@ -1180,3 +1180,18 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 
 /* Фильтр бросков и «Точки / Зоны» в один ряд */
 .shotmap__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+
+
+/* ---------- Хит мэп ---------- */
+:root {
+  --heat-0: #000004;
+  --heat-1: #2b0a59;
+  --heat-2: #6a176e;
+  --heat-3: #bc3754;
+  --heat-4: #ed6925;
+  --heat-5: #fbb61a;
+  --heat-6: #fcffa4;
+}
+.heat-scale { width: 140px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--heat-0), var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5), var(--heat-6)); }
+.shotmap__bar .btn-row { width: auto; }
+.shotmap__bar .shotmap__filters .btn { padding: 0 9px; font-size: 13px; white-space: nowrap; }

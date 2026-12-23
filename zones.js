@@ -140,6 +140,52 @@ const Zones = {
   },
 
   filter: 0,       // карта команды: 0 = все, 2, 3
+  mode: 'zones',   // карта команды: 'dots' | 'zones' | 'heat'
+  SPREAD: 85,      // радиус пятна хит мэпа, см площадки
+
+  // ---------- Хит мэп: чем чаще бросают из места, тем ярче ----------
+  heat(court, list) {
+    const step = 10, w = Court.W / step, h = Court.H / step;
+    const pts = list.filter(e => e.x !== null && e.x !== undefined && e.y !== null && e.y !== undefined)
+      .map(e => [(e.x * Court.VW - Court.M) / step, (e.y * Court.VH - Court.M) / step]);
+    const k = 2 * Math.pow(this.SPREAD / step, 2);
+    const v = new Float32Array(w * h);
+    let max = 1.6;                        // одиночный бросок не горит как самое частое место
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        let s = 0;
+        pts.forEach(p => { s += Math.exp(-((i - p[0]) ** 2 + (j - p[1]) ** 2) / k); });
+        v[j * w + i] = s;
+        if (s > max) max = s;
+      }
+    }
+    const css = getComputedStyle(document.documentElement);
+    const stops = [0, 1, 2, 3, 4, 5, 6].map(n => {
+      const c = css.getPropertyValue('--heat-' + n).trim();
+      return [1, 3, 5].map(a => parseInt(c.slice(a, a + 2), 16));
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(w, h);
+    v.forEach((s, n) => {
+      const t = s / max * 6, a = Math.min(5, Math.floor(t)), f = t - a;
+      for (let c = 0; c < 3; c++) img.data[n * 4 + c] = stops[a][c] + (stops[a + 1][c] - stops[a][c]) * f;
+      img.data[n * 4 + 3] = 255;
+    });
+    ctx.putImageData(img, 0, 0);
+    const node = this.el('image', { x: 0, y: 0, width: Court.W, height: Court.H, preserveAspectRatio: 'none', href: canvas.toDataURL() });
+    court.svg.insertBefore(node, court.svg.firstChild);
+  },
+
+  heatLegend() {
+    const box = mk('div', 'zone-legend');
+    const row = mk('div', 'zone-legend__row');
+    row.append(mk('span', '', I18N.t('heatLow')), mk('span', 'heat-scale'), mk('span', '', I18N.t('heatHigh')));
+    box.appendChild(row);
+    return box;
+  },
 
   // Блок «Карта бросков» на странице команды: все наши игроки вместе
   section(teamId) {
@@ -153,7 +199,15 @@ const Zones = {
       b.addEventListener('click', () => { this.filter = f; redo(); });
       filters.appendChild(b);
     });
-    sec.appendChild(filters);
+    const modes = mk('div', 'btn-row shotmap__filters');
+    [['dots', 'mapDots'], ['zones', 'mapZones'], ['heat', 'mapHeat']].forEach(([m, key]) => {
+      const b = mk('button', 'btn btn--sm' + (this.mode === m ? ' btn--active' : ''), I18N.t(key));
+      b.addEventListener('click', () => { this.mode = m; redo(); });
+      modes.appendChild(b);
+    });
+    const bar = mk('div', 'shotmap__bar');
+    bar.append(filters, modes);
+    sec.appendChild(bar);
 
     const all = this.allShots(teamId);
     const list = all.filter(e => e.team === 'us' && (!this.filter || e.pts === this.filter));
@@ -163,9 +217,12 @@ const Zones = {
 
     const wrap = mk('div', 'pf-map__court');
     const box = mk('div', 'court-box');
-    wrap.append(box, mk('div', 'map__summary', text), this.legend());
+    wrap.append(box, mk('div', 'map__summary', text));
     sec.appendChild(wrap);
-    this.draw(Court.create(box), list, all);
+    const court = Court.create(box);
+    if (this.mode === 'zones') { this.draw(court, list, all); wrap.appendChild(this.legend()); }
+    else if (this.mode === 'heat') { this.heat(court, list); wrap.appendChild(this.heatLegend()); }
+    else court.showShots(list, '--shotmap-mark-radius');
     return sec;
   },
 

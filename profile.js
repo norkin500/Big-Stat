@@ -262,7 +262,7 @@ const Profile = {
     sec.appendChild(filters);
 
     const modes = mk('div', 'btn-row shotmap__filters');
-    [['dots', 'mapDots'], ['zones', 'mapZones']].forEach(([m, key]) => {
+    [['dots', 'mapDots'], ['zones', 'mapZones'], ['heat', 'mapHeat']].forEach(([m, key]) => {
       const b = mk('button', 'btn btn--sm' + (this.mapMode === m ? ' btn--active' : ''), I18N.t(key));
       b.addEventListener('click', () => { this.mapMode = m; redo(); });
       modes.appendChild(b);
@@ -278,6 +278,9 @@ const Profile = {
     if (this.mapMode === 'zones') {
       Zones.draw(court, list, Zones.allShots(teamId));
       wrap.appendChild(Zones.legend());
+    } else if (this.mapMode === 'heat') {
+      Zones.heat(court, list);
+      wrap.appendChild(Zones.heatLegend());
     } else {
       court.showShots(list, '--shotmap-mark-radius');
     }

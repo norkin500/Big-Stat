@@ -161,23 +161,14 @@ const Backup = {
     Modal.open(box.concat([keep, go, no]));
   },
 
-  // Заменить данные (при ошибке всё возвращается как было)
   async apply(d) {
-    const oldTeams = localStorage.getItem(Team.key);
-    const oldGames = localStorage.getItem(Games.key);
-    const rollback = () => {
-      try {
-        if (oldTeams === null) localStorage.removeItem(Team.key); else localStorage.setItem(Team.key, oldTeams);
-        if (oldGames === null) localStorage.removeItem(Games.key); else localStorage.setItem(Games.key, oldGames);
-      } catch (e) {}
-    };
+    const old = { [Team.key]: Store.get(Team.key), [Games.key]: Store.get(Games.key) };
     try {
       const blobs = (d.images || []).map(im => ({ key: im.key, blob: this.b64ToBlob(im.data, im.type) }));
-      localStorage.setItem(Team.key, JSON.stringify(d.teams));
-      localStorage.setItem(Games.key, JSON.stringify(d.games));
+      await Store.replace({ [Team.key]: JSON.stringify(d.teams), [Games.key]: JSON.stringify(d.games) });
       await this.replaceImages(blobs);
     } catch (e) {
-      rollback();
+      await Store.replace(old).catch(() => {});
       alert(I18N.t('dataFail'));
       return;
     }

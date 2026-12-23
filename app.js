@@ -6,8 +6,9 @@
 const App = {
   screen: 'menu',
 
-  init() {
+  async init() {
     I18N.init();
+    if (!await Store.load()) { alert(I18N.t('storeOpenFail')); return; }
     Team.load();
     Games.load();
     this.syncThemeColor();
