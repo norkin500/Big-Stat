@@ -1176,3 +1176,7 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 
 /* Зоны в «Сводке» вертикально: площадки одна под другой, чтобы читались цифры */
 @media (orientation: portrait) { .shotmap.shotmap--zones { grid-template-columns: 1fr; } }
+
+
+/* Фильтр бросков и «Точки / Зоны» в один ряд */
+.shotmap__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); }

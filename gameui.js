@@ -258,7 +258,8 @@ const GameUI = {
 
   // ---------- Цепочка: действие -> игрок -> точка ----------
   startFlow(pts, made) {
-    this.flow = { pts: pts, made: made, team: null, playerId: null, done: false };
+    Game.sync();                                     // время запоминается в момент нажатия кнопки
+    this.flow = { pts: pts, made: made, team: null, playerId: null, done: false, clockMs: Math.round(Game.clockMs) };
     this.showPlayers();
   },
 
@@ -518,6 +519,7 @@ const GameUI = {
     const f = this.flow;
     if (!f) return;
     Game.addEvent('shot', {
+      clockMs: f.clockMs,
       team: f.team,
       playerId: f.playerId,
       pts: f.pts,

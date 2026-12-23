@@ -238,7 +238,7 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
     info.append(btns, mk('div', 'team-card__sub', dateLine));
     top.appendChild(info);
     body.append(top, mk('p', 'hint', I18N.t('tilesHint')), Summary.buildTiles(rec.events),
-    Matchup.buildMatchup(rec), Advanced.build([rec], this.oppOf(rec)), Matchup.buildBreakdown(rec), Timeline.build(rec),
+    Matchup.buildMatchup(rec), Scoring.build(rec), Advanced.build([rec], this.oppOf(rec)), Matchup.buildBreakdown(rec), Timeline.build(rec),
     Shotmap.build(rec));
     w.appendChild(body);
     return w;

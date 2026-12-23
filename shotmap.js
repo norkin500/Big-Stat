@@ -80,7 +80,9 @@ const Shotmap = {
       b.addEventListener('click', () => { this.mode = m; redo(); });
       modes.appendChild(b);
     });
-    sec.appendChild(modes);
+    const bar = mk('div', 'shotmap__bar');
+    bar.append(filters, modes);
+    sec.appendChild(bar);
     this.base = Zones.baseShots(rec);    
 
     const p = this.playerId != null ? rec.snapshot.players.find(x => x.id === this.playerId) : null;
