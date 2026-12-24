@@ -45,6 +45,7 @@ const Home = {
     else if (this.view === 'journal') n = Journal.build();
     else if (this.view === 'jredit') n = Journal.buildEdit();
     else if (this.view === 'settings') n = Backup.buildSettings();
+    else if (this.view === 'compare') n = Compare.build();    
     else n = this.buildHome();
     box.appendChild(n);
     LeagueFilter.decorate(this.view, n);    
@@ -335,7 +336,8 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
     const t = Team.list.find(x => x.id === this.id);
     if (!t) return this.buildTeams(false);
     const w = mk('div', 'menu');
-    w.appendChild(this.head(I18N.t('season'), () => this.show('teams'), null));
+    w.appendChild(this.head(I18N.t('season'), () => this.show('teams'),
+      Games.byTeam(t.id).some(r => r.status === 'done') ? TeamPdf.button(t.id) : null));
     const body = mk('div', 'match');
     const top = mk('div', 'team-card__top');
     const name = t.name.trim();

@@ -1195,3 +1195,22 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 .heat-scale { width: 140px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--heat-0), var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5), var(--heat-6)); }
 .shotmap__bar .btn-row { width: auto; }
 .shotmap__bar .shotmap__filters .btn { padding: 0 9px; font-size: 13px; white-space: nowrap; }
+
+
+/* ---------- Сравнение игроков ---------- */
+:root { --cmp-a: #ffffff; --cmp-b: #b266ff; --cmp-glow: 6px; }
+.cmp { display: flex; justify-content: space-between; gap: var(--space-sm); }
+.cmp__player { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
+.cmp__name { color: var(--color-text); text-align: center; }
+.cmp-seg--a { background: var(--cmp-a); }
+.cmp-seg--b { background: var(--cmp-b); }
+.cmp-right { color: inherit; }
+.mt__val.cmp-win { font-weight: 800; }
+.mt__val.cmp-lose { opacity: 0.45; }
+
+
+/* Мягкое неоновое свечение в сравнении (сила: --cmp-glow) */
+.mt__bar:has(.cmp-seg--a) { overflow: visible; }
+.cmp-seg--a, .cmp-seg--b { border-radius: 99px; }
+.cmp-seg--a { box-shadow: 0 0 var(--cmp-glow) color-mix(in srgb, var(--cmp-a) 55%, transparent); }
+.cmp-seg--b { box-shadow: 0 0 var(--cmp-glow) color-mix(in srgb, var(--cmp-b) 75%, transparent); }

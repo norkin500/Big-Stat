@@ -81,7 +81,7 @@ const Zones = {
     ctx.lineWidth = 10;
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.fillStyle = '#fff';
-    const text = (s, x, y) => { ctx.strokeText(s, x, y); ctx.fillText(s, x, y); };
+    const text = (s, x, y) => { ctx.strokeText(s, x, y, 280); ctx.fillText(s, x, y, 280); };   // 280: чтобы влезло в угол
     Object.keys(mine).forEach(k => {
       const z = this.LIST[k], c = mine[k], pct = Stats.fmtPct(c.m, c.a);
       ctx.save();
@@ -130,6 +130,7 @@ const Zones = {
       if (z.v) {
         t.setAttribute('transform', 'rotate(-90 ' + z.x + ' ' + z.y + ')');
         t.textContent = c.m + '/' + c.a + ' · ' + pct;
+        if (t.textContent.length > 9) { t.setAttribute('textLength', 280); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
       } else {
         t.append(this.el('tspan', { x: z.x, dy: '-0.55em' }, c.m + '/' + c.a),
           this.el('tspan', { x: z.x, dy: '1.1em' }, pct));
@@ -145,6 +146,12 @@ const Zones = {
 
   // ---------- Хит мэп: чем чаще бросают из места, тем ярче ----------
   heat(court, list) {
+    const node = this.el('image', { x: 0, y: 0, width: Court.W, height: Court.H, preserveAspectRatio: 'none', href: this.heatCanvas(list).toDataURL() });
+    court.svg.insertBefore(node, court.svg.firstChild);
+  },
+
+  // Картинка пятен (для экрана и для PDF)
+  heatCanvas(list) {
     const step = 10, w = Court.W / step, h = Court.H / step;
     const pts = list.filter(e => e.x !== null && e.x !== undefined && e.y !== null && e.y !== undefined)
       .map(e => [(e.x * Court.VW - Court.M) / step, (e.y * Court.VH - Court.M) / step]);
@@ -175,8 +182,7 @@ const Zones = {
       img.data[n * 4 + 3] = 255;
     });
     ctx.putImageData(img, 0, 0);
-    const node = this.el('image', { x: 0, y: 0, width: Court.W, height: Court.H, preserveAspectRatio: 'none', href: canvas.toDataURL() });
-    court.svg.insertBefore(node, court.svg.firstChild);
+    return canvas;
   },
 
   heatLegend() {

@@ -15,7 +15,7 @@ const LeagueFilter = {
   NONE: '__none__',      // «Без лиги»
   teamId: null,          // для какой команды сделан выбор
   key: null,             // выбранная лига (null: все)
-  VIEWS: ['games', 'season', 'splayers', 'lineups', 'mlist', 'profile'],
+  VIEWS: ['games', 'season', 'splayers', 'lineups', 'mlist', 'profile', 'compare'],
 
   // Варианты выбора: лиги, в которых у команды есть матчи: [{ key, name }]
   options(teamId) {

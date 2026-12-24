@@ -267,7 +267,9 @@ const Profile = {
       b.addEventListener('click', () => { this.mapMode = m; redo(); });
       modes.appendChild(b);
     });
-    sec.appendChild(modes);
+    const bar = mk('div', 'shotmap__bar');
+    bar.append(filters, modes);
+    sec.appendChild(bar);
 
     const list = this.shots(teamId, pid).filter(e => !this.filter || e.pts === this.filter);
     const wrap = mk('div', 'pf-map__court');
@@ -323,6 +325,7 @@ const Profile = {
       const share = Icon.btn('btn btn--fixed', 'share');
       share.addEventListener('click', () => ProfilePdf.open(teamId, p));
       right.appendChild(share);
+      right.appendChild(Compare.button(teamId, p));      
     }
     right.appendChild(edit);
     w.appendChild(Home.head(I18N.t('profile'), () => Home.show('roster', teamId), right));

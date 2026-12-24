@@ -133,7 +133,11 @@ const Timeline = {
       if (i < 0 || val === 0) return;
       const x = f.sx(i), y = f.sy(val);
       f.svg.appendChild(this.el('circle', 'tl-mark tl-mark--' + cls, { cx: x, cy: y, r: this.dotRadius() * 2 }));
-      f.svg.appendChild(this.text('tl-marktext tl-marktext--' + cls, x, sign > 0 ? y - 18 : y + 34, (sign > 0 ? '+' : '−') + Math.abs(val)));
+      const high = sign > 0 && y - 18 < this.T + 14;     // у верхнего края: подпись слева, чтобы не наезжала на «Ч4»
+      const label = this.text('tl-marktext tl-marktext--' + cls, high ? x - this.dotRadius() * 2 - 6 : x,
+        high ? y + 6 : (sign > 0 ? y - 18 : y + 34), (sign > 0 ? '+' : '−') + Math.abs(val));
+      if (high) label.style.textAnchor = 'end';
+      f.svg.appendChild(label);
     };
     mark(maxLead, 'up', 1);
     mark(-maxDef, 'down', -1);
