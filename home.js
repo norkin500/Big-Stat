@@ -295,39 +295,7 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
     head.append(close, mk('div', 'menu__title', I18N.t('geTitle')), save);
     w.appendChild(head);
 
-    const item = (label, input) => {
-      const box = mk('div', 'ge-item');
-      box.append(mk('div', 'ge-label', label), input);
-      return box;
-    };
-    const text = (key) => {
-      const f = mk('input', 'field');
-      f.value = g[key];
-      f.addEventListener('input', () => { g[key] = f.value; });
-      return f;
-    };
-    const date = mk('input', 'field');
-    date.type = 'date';
-    date.value = g.date;
-    ['input', 'change'].forEach(ev => date.addEventListener(ev, () => { g.date = date.value; }));
-
-    const venue = mk('div', 'ge-venue');
-    const btns = [['home', 'venueHome'], ['away', 'venueAway']].map(([v, key]) => {
-      const b = mk('button', 'btn btn--sm btn--auto', I18N.t(key));
-      b.addEventListener('click', () => { g.venue = v; paint(); });
-      venue.appendChild(b);
-      return [v, b];
-    });
-    const paint = () => btns.forEach(([v, b]) => b.classList.toggle('btn--active', g.venue === v));
-    paint();
-
-    const left = mk('div', 'ge-col');
-    left.append(item(I18N.t('oppTeamName'), text('opp')), item(I18N.t('leagueName'), text('league')));
-    const right = mk('div', 'ge-col');
-    right.append(item(I18N.t('gameDate'), date), venue);
-    const form = mk('div', 'ge-form');
-    form.append(left, right);
-    w.appendChild(form);
+    w.appendChild(NewGame.match(g, Games.get(this.gid).teamId));
     return w;
   },
 

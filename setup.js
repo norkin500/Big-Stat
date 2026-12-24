@@ -22,19 +22,11 @@ const Setup = {
     const top = Team.setupTop != null ? Team.setupTop : (oldCards ? oldCards.scrollTop : 0);
     Team.setupTop = null;
     box.innerHTML = '';
+    if (Team.step === 1) { box.appendChild(NewGame.build(t)); return; }    
 
-    const wrap = mk('div', 'setup');
-    wrap.appendChild(this.head(t));
-    let cards = null;
-    if (Team.step === 1) {
-      wrap.appendChild(this.opponentForm(t));
-    } else {
-      wrap.appendChild(mk('p', 'hint', I18N.t(Team.step === 2 ? 'rosterPickHint' : 'setupHint')));
-      cards = this.cards(t);
-      wrap.appendChild(cards);
-    }
-    box.appendChild(wrap);
-    if (cards) cards.scrollTop = top;
+    const cards = this.cards(t);
+    box.appendChild(NewGame.players(t, cards));
+    cards.scrollTop = top;
   },
 
   // ---------- Шапка ----------
