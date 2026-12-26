@@ -130,7 +130,14 @@ const NewGame = {
   },
 
   card(t, p) {
-    const c = mk('button', 'ng__card' + (this.shown.includes(p.id) ? '' : ' ng__card--in'));
+    const c = this.face(t, p, this.shown.includes(p.id) ? '' : ' ng__card--in');
+    bindPress(c, () => Team.toggleStarter(p.id), () => Team.editFromSetup(p));
+    return c;
+  },
+
+  // Карточка с фото, номером и фамилией (без действий)
+  face(t, p, cls) {
+    const c = mk('button', 'ng__card' + cls);
     const logo = Images.url('team:' + t.id);
     if (logo) {
       const m = mk('span', 'ng__mark');
@@ -144,8 +151,57 @@ const NewGame = {
     const text = mk('span', 'ng__ctext');
     text.append(mk('span', 'ng__cnum', p.num), mk('span', 'ng__cname', this.surname(p).toUpperCase()));
     c.append(pic, text);
-    bindPress(c, () => Team.toggleStarter(p.id), () => Team.editFromSetup(p));
     return c;
+  },
+
+  // ---------- Замены во время игры ----------
+  fresh: null,     // кто только что вышел (анимация)
+
+  subs(ui) {
+    const t = { id: Game.teamId };
+    const all = Team.sorted();
+    if (!document.querySelector('.subs')) this.fresh = null;              // окно только что открыли
+    const court5 = all.filter(p => Game.onCourt.includes(p.id));          // всегда по номерам
+    const face = (p, cls) => {
+      const c = this.face(t, p, cls + (p.id === this.fresh ? ' ng__card--in' : ''));
+      const fouls = Game.events.filter(e => e.type === 'foul' && e.team === 'us' && e.playerId === p.id).length;
+      if (fouls) {
+        const dots = mk('span', 'subs__fouls' + (fouls >= 5 ? ' subs__fouls--out' : ''));
+        for (let i = 0; i < Math.min(fouls, 5); i++) dots.appendChild(mk('i'));
+        c.appendChild(dots);
+      }
+      return c;
+    };
+
+    const box = mk('div', 'flow subs');
+    const head = mk('div', 'subs__head');
+    const done = mk('button', 'btn ng__next', I18N.t('done'));
+    done.addEventListener('click', () => ui.closeFlow());
+    head.append(mk('span', 'subs__title', I18N.t('subCourt')), done);
+
+    const court = mk('div', 'subs__row subs__row--court');
+    court5.forEach(p => {
+      const id = p.id;
+      const c = face(p, id === ui.subOut ? ' subs__out' : '');
+      c.addEventListener('click', () => { ui.subOut = (ui.subOut === id) ? null : id; this.fresh = null; this.subs(ui); });
+      court.appendChild(c);
+    });
+
+    const bench = mk('div', 'subs__row subs__row--bench');
+    all.filter(p => Game.roster.includes(p.id) && !Game.onCourt.includes(p.id)).forEach(p => {
+      const c = face(p, '');
+      c.addEventListener('click', () => {
+        if (ui.subOut === null) return;
+        this.fresh = p.id;
+        Game.substitute(ui.subOut, p.id);
+        ui.subOut = null;
+        this.subs(ui);
+      });
+      bench.appendChild(c);
+    });
+
+    box.append(head, court, mk('div', 'subs__title', I18N.t('subBench')), bench);
+    ui.showOverlay(box);
   },
 
   lineup(t) {

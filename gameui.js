@@ -285,13 +285,9 @@ const GameUI = {
     box.appendChild(mk('div', 'flow__title', I18N.t('pickPlayer', { action: f.pts + 'pt ' + res })));
 
     const cards = mk('div', 'cards');
-    Game.onCourt.forEach(id => {
-      const p = Team.player(id);
-      if (!p) return;
-      const c = mk('button', 'card');
-      c.appendChild(mk('span', 'card__num', '#' + p.num));
-      c.appendChild(mk('span', 'card__name', ((p.first || '') + '\n' + (p.last || '')).trim()));
-      c.addEventListener('click', () => this.pickShooter('us', id));
+    Team.sorted().filter(p => Game.onCourt.includes(p.id)).forEach(p => {
+      const c = this.playerCard(p);
+      c.addEventListener('click', () => this.pickShooter('us', p.id));
       cards.appendChild(c);
     });
     const opp = mk('button', 'card card--opp');
@@ -416,9 +412,15 @@ const GameUI = {
   },
 
   playerCard(p, extra) {
-    const c = mk('button', 'card' + (extra || ''));
-    c.appendChild(mk('span', 'card__num', '#' + p.num));
-    c.appendChild(mk('span', 'card__name', ((p.first || '') + '\n' + (p.last || '')).trim()));
+    const c = mk('button', 'card card--face' + (extra || ''));
+    c.appendChild(mk('span', 'card__num', p.num));
+    c.appendChild(mk('span', 'card__name', NewGame.surname(p).toUpperCase()));
+    const fouls = Game.events.filter(e => e.type === 'foul' && e.team === 'us' && e.playerId === p.id).length;
+    if (fouls) {
+      const dots = mk('span', 'subs__fouls' + (fouls >= 5 ? ' subs__fouls--out' : ''));
+      for (let i = 0; i < Math.min(fouls, 5); i++) dots.appendChild(mk('i'));
+      c.appendChild(dots);
+    }
     return c;
   },
 
@@ -428,11 +430,9 @@ const GameUI = {
     const box = mk('div', 'flow');
     box.appendChild(mk('div', 'flow__title', I18N.t('pickPlayer', { action: this.actLabel(a.key) })));
     const cards = mk('div', 'cards');
-    Game.onCourt.forEach(id => {
-      const p = Team.player(id);
-      if (!p) return;
+    Team.sorted().filter(p => Game.onCourt.includes(p.id)).forEach(p => {
       const c = this.playerCard(p);
-      c.addEventListener('click', () => this.recordAction(a, 'us', id));
+      c.addEventListener('click', () => this.recordAction(a, 'us', p.id));
       cards.appendChild(c);
     });
     if (a.opp) {
@@ -472,47 +472,7 @@ const GameUI = {
     this.renderSub();
   },
 
-  renderSub() {
-    const box = mk('div', 'flow flow--sub');
-
-    const colCourt = mk('div', 'flow__col');
-    colCourt.appendChild(mk('div', 'flow__title', I18N.t('subOut')));
-    const cardsCourt = mk('div', 'cards');
-    Game.onCourt.forEach(id => {
-      const p = Team.player(id);
-      if (!p) return;
-      const c = this.playerCard(p, ' card--small' + (id === this.subOut ? ' card--selected' : ''));
-      c.addEventListener('click', () => {
-        this.subOut = (this.subOut === id) ? null : id;
-        this.renderSub();
-      });
-      cardsCourt.appendChild(c);
-    });
-    colCourt.appendChild(cardsCourt);
-
-    const colBench = mk('div', 'flow__col');
-    colBench.appendChild(mk('div', 'flow__title', I18N.t('subIn')));
-    const cardsBench = mk('div', 'cards');
-    Team.sorted().filter(p => Game.roster.includes(p.id) && !Game.onCourt.includes(p.id)).forEach(p => {
-      const c = this.playerCard(p, ' card--small');
-      c.addEventListener('click', () => {
-        if (this.subOut === null) return;
-        Game.substitute(this.subOut, p.id);
-        this.subOut = null;
-        this.renderSub();
-      });
-      cardsBench.appendChild(c);
-    });
-    colBench.appendChild(cardsBench);
-
-    const colDone = mk('div', 'flow__col flow__col--narrow');
-    const done = mk('button', 'btn', I18N.t('done'));
-    done.addEventListener('click', () => this.closeFlow());
-    colDone.appendChild(done);
-
-    box.append(colCourt, colBench, colDone);
-    this.showOverlay(box);
-  },
+  renderSub() { NewGame.subs(this); },
 
   // Записать бросок в журнал
   record(p) {

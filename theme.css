@@ -1298,3 +1298,44 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
   .ng__bench { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; }
   .ng__chip { flex: none; }
 }
+
+
+/* ---------- Замены во время игры ---------- */
+.flow.subs { display: flex; flex-direction: column; gap: 6px; }
+.subs__head { display: flex; justify-content: space-between; align-items: center; }
+.subs__head .btn.ng__next { position: static; width: auto; min-height: 40px; padding: 0 22px; }
+.subs__title { font-weight: 600; opacity: 0.6; }
+.subs__row { display: flex; justify-content: center; gap: 8px; min-height: 0; padding: 3px; }
+.subs__row--court { flex: 7 1 0; }
+.subs__row--bench { flex: 5 1 0; }
+.subs__row .ng__card { flex: 0 1 118px; min-width: 0; width: auto; height: 100%; max-height: 180px; aspect-ratio: auto; box-shadow: none; }
+.subs__row--bench .ng__card { flex-basis: 92px; max-height: 128px; border-color: #444; }
+.subs__row--bench .ng__cnum { font-size: 24px; }
+.subs__row--bench .ng__cname { font-size: 10px; }
+.subs__row .ng__card.subs__out { border-color: var(--color-miss); box-shadow: 0 0 14px var(--color-miss); }
+.subs__fouls { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; }
+.subs__fouls i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.subs__fouls--out i { background: var(--color-miss); }
+
+
+/* ---------- Карточки выбора игрока во время матча: без фото, крупный номер ---------- */
+.card.card--face { position: relative; border: 1px solid #777; border-radius: 14px; background: linear-gradient(#1c1c1e, #0a0a0b); }
+.card.card--face .card__num { font-size: 44px; font-weight: 900; line-height: 1; }
+.card.card--face .card__name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 800; letter-spacing: 0.5px; }
+.card.card--face.card--selected { border: 2px solid var(--color-hit); }
+
+
+/* ---------- Единый стиль: шапка, главная кнопка, переключатели ---------- */
+.btn.btn--primary { border-color: var(--color-primary-fill); background: var(--color-primary-fill); color: var(--color-primary-text); font-weight: 600; }
+.ng__seg { border-radius: 999px; background: var(--seg-bg); padding: var(--seg-pad); }
+.ng__segbtn { border-radius: 999px; }
+.lf__chips { align-self: flex-start; max-width: 100%; gap: 0; padding: var(--seg-pad); border-radius: 999px; background: var(--seg-bg); }
+.lf__chips .btn { border: 0; border-radius: 999px; }
+.lf__chips .btn:not(.btn--active) { background: transparent; }
+@media (orientation: portrait) {
+  /* Мало кнопок: название по центру в одной строке. Много кнопок: крупное название под ними */
+  #screenMenu .menu__head:not(:has(.jr-head-right)) { flex-wrap: nowrap; }
+  #screenMenu .menu__head:not(:has(.jr-head-right)) .menu__title { order: 0; flex: 1 1 auto; text-align: center; font-size: 17px; }
+  #screenMenu .menu__head:not(:has(.jr-head-right)) .menu__spacer { display: block; flex: 0 0 var(--head-button-size); }
+  #screenMenu .menu__head:not(:has(.jr-head-right)) > :last-child { margin-left: 0; }
+}
