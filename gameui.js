@@ -291,7 +291,7 @@ const GameUI = {
       cards.appendChild(c);
     });
     const opp = mk('button', 'card card--opp');
-    opp.appendChild(mk('span', 'card__name', Team.oppDisplay()));
+    opp.append(Images.oppLogo(Team.oppName, false, Team.oppDisplay()), mk('span', 'card__name', Team.oppDisplay()));
     opp.addEventListener('click', () => this.pickShooter('opp', null));
     cards.appendChild(opp);
 
@@ -439,6 +439,7 @@ const GameUI = {
       const opp = mk('button', 'card card--opp');
       const nm = Team.oppDisplay();
       opp.appendChild(mk('span', 'card__name', a.type === 'pass' ? this.actLabel('actAst') + '\n' + nm : nm));   // у соперника «пас» это сразу ассист
+      opp.prepend(Images.oppLogo(Team.oppName, false, Team.oppDisplay()));      
       opp.addEventListener('click', () => this.recordAction(a, 'opp', null));
       cards.appendChild(opp);
     }

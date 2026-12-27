@@ -315,13 +315,12 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
     const sub = [t.league, t.season].filter(Boolean).join(' · ');
     if (sub) info.appendChild(mk('div', 'team-card__sub', sub));
     top.appendChild(info);
-    const btns = mk('div', 'btn-row');
-    [['seasonPlayers', () => Season.open(t.id)], ['seasonLineups', () => Lineups.open(t.id)], ['seasonMatchups', () => Matchups.open(t.id)]].forEach(([key, fn]) => {
-      const b = mk('button', 'btn btn--pill', I18N.t(key));
-      b.addEventListener('click', fn);
-      btns.appendChild(b);
-    });
-    body.append(top, btns, Season.buildTeamTiles(t.id));
+    const menu = NewGame.menu([
+      [I18N.t('seasonPlayers'), () => Season.open(t.id)],
+      [I18N.t('seasonLineups'), () => Lineups.open(t.id)],
+      [I18N.t('seasonMatchups'), () => Matchups.open(t.id)]
+    ]);
+    body.append(top, menu, Season.buildTeamTiles(t.id));
     w.appendChild(body);
     return w;
   },
@@ -336,29 +335,12 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
 
     const teamId = this.id;
     const back = () => this.show('roster', teamId);
-    const cards = mk('div', 'cards');
-    Team.sorted().forEach(p => {
-      const c = mk('button', 'card');
-      c.appendChild(mk('span', 'card__num', '#' + p.num));
-      c.appendChild(mk('span', 'card__name', ((p.first || '') + '\n' + (p.last || '')).trim()));
-      const ph = Images.badge('player:' + teamId + ':' + p.id);
-      if (ph) c.appendChild(ph);      
-      c.addEventListener('click', () => Profile.open(teamId, p.id));
-      cards.appendChild(c);
-    });
-    const add = mk('button', 'card card--add');
-    add.appendChild(Icon.span('card__num', 'plus'));
-    add.appendChild(mk('span', 'card__name', I18N.t('addPlayer')));
-    add.addEventListener('click', () => Team.editPlayer(null, back));
-    cards.appendChild(add);
+    const cards = NewGame.roster(teamId, back);
     cards.addEventListener('scroll', () => { if (cards.isConnected) this.rosterTop = cards.scrollTop; });
     w.appendChild(cards);
     requestAnimationFrame(() => { cards.scrollTop = this.rosterTop || 0; });
     return w;
   },
-
-  // ---------- Экран «Новая / изменить команду» (t = null: новая) ----------
-  // Общая «строка поля»: подпись над полем
   formItem(label, input) {
     const box = mk('div', 'ge-item');
     box.append(mk('div', 'ge-label', label), input);
@@ -445,19 +427,9 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
     const w = mk('div', 'menu');
     w.appendChild(this.formHead(I18N.t(g.t ? 'editTeam' : 'addTeam'),
       () => this.closeTeamEdit(true), g.t ? () => this.deleteTeamEdit() : null, () => this.saveTeamEdit()));
-    const left = mk('div', 'ge-col');
-    left.appendChild(this.formItem(I18N.t('teamName'), this.formText(g, 'name')));
-    left.appendChild(this.formItem(I18N.t('imgLogo'), Images.picker(g, g.t ? 'team:' + g.t.id : null, 'logo', () => this.render())));    
-    const right = mk('div', 'ge-col');
-    right.append(this.formItem(I18N.t('leagueName'), this.formText(g, 'league')),
-      this.formItem(I18N.t('seasonName'), this.formText(g, 'season')));
-    const form = mk('div', 'ge-form');
-    form.append(left, right);
-    w.appendChild(form);
+    w.appendChild(NewGame.team(g));
     return w;
   },
-
-  // ---------- Экран «Добавить / изменить игрока» (p = null: новый) ----------
   peKey(g) { return [g.num, g.first, g.last].join('|') + (g.imgBlob ? '|img' : '') + (g.imgRemove ? '|rm' : ''); },
 
   startPlayerEdit(p, back) {
@@ -512,16 +484,7 @@ info.appendChild(mk('div', 'team-card__record', Games.record(t.id, null, true)))
     const w = mk('div', 'menu');
     w.appendChild(this.formHead(I18N.t(g.p ? 'editPlayer' : 'addPlayer'),
       () => this.closePlayerEdit(true), g.p ? () => this.deletePlayerEdit() : null, () => this.savePlayerEdit()));
-    const num = this.formItem(I18N.t('playerNumberLabel'), this.formText(g, 'num', { inputMode: 'numeric', maxLength: 2 }));
-    num.classList.add('ge-item--num');
-    const form = mk('div', 'ge-form ge-form--row');
-    form.append(num,
-      this.formItem(I18N.t('playerFirst'), this.formText(g, 'first')),
-      this.formItem(I18N.t('playerLast'), this.formText(g, 'last')));
-    const photo = this.formItem(I18N.t('imgPhoto'), Images.picker(g, g.p ? 'player:' + Team.team.id + ':' + g.p.id : null, 'photo', () => this.render()));
-    photo.classList.add('ge-item--wide');
-    form.appendChild(photo);      
-    w.appendChild(form);
+    w.appendChild(NewGame.player(g));
     return w;
   }
 };

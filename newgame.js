@@ -232,6 +232,124 @@ const NewGame = {
     return box;
   },
 
+  // «Добавить / изменить игрока»: карточка с фото и поля строками. g: поля формы из home.js
+  player(g) {
+    const body = mk('div', 'ng__body ng__edit ng__playeredit');
+    const key = g.p ? 'player:' + Team.team.id + ':' + g.p.id : null;
+    const src = g.imgBlob ? g.imgUrl : (!g.imgRemove && key ? Images.url(key) : null);
+    const cut = g.imgBlob ? g.imgBlob.type === 'image/png' : !!key && Images.isCutout(key);
+
+    const card = mk('button', 'ng__card ng__pcard');
+    const pic = mk('span', !src ? 'ng__pic ng__pic--none' : (cut ? 'ng__pic ng__pic--cut' : 'ng__pic ng__pic--full'));
+    if (src) pic.style.backgroundImage = 'url("' + src + '")';
+    const num = mk('span', 'ng__cnum');
+    const last = mk('span', 'ng__cname');
+    const paint = () => { num.textContent = g.num; last.textContent = (g.last || g.first).toUpperCase(); };
+    paint();
+    const text = mk('span', 'ng__ctext');
+    text.append(num, last);
+    card.append(pic, text, Icon.span('ng__plus', 'plus'));
+    card.addEventListener('click', () => this.photoSheet(g, !!src));
+
+    const group = mk('div', 'ng__group');
+    [['playerNumberLabel', 'num', { inputMode: 'numeric', maxLength: 2 }], ['playerFirst', 'first'], ['playerLast', 'last']]
+      .forEach(([label, field, extra]) => {
+        const row = mk('label', 'ng__row');
+        const f = mk('input', 'ng__input');
+        f.value = g[field];
+        if (extra) Object.assign(f, extra);
+        f.addEventListener('input', () => { g[field] = f.value; paint(); });
+        row.append(mk('span', '', I18N.t(label)), f);
+        group.appendChild(row);
+      });
+    body.append(card, group);
+    return body;
+  },
+
+  // Окно выбора фото: галерея, вставить вырезанное, убрать
+  photoSheet(g, has, size = 640, title = 'imgPhoto') {
+    const set = blob => {
+      if (!blob) { alert(I18N.t('imgFail')); return; }
+      g.imgBlob = blob;
+      g.imgUrl = URL.createObjectURL(blob);
+      g.imgRemove = false;
+      Modal.close();
+      Home.render();
+    };
+    const list = mk('div', 'metric-list');
+    const add = (key, fn) => {
+      const b = mk('button', 'btn', I18N.t(key));
+      b.addEventListener('click', fn);
+      list.appendChild(b);
+    };
+    add('imgGallery', () => Images.pickFile(size, set));
+    add('imgPaste', async () => {
+      const blob = await Images.fromClipboard(size);
+      if (blob) set(blob); else alert(I18N.t('imgPasteFail'));
+    });
+    if (has) add('imgRemove', () => { g.imgBlob = null; g.imgUrl = null; g.imgRemove = true; Modal.close(); Home.render(); });
+    Modal.open([mk('div', 'modal__title', I18N.t(title)), list], 'modal--sheet');
+  },
+
+  // «Добавить / изменить команду»: логотип, название, лига и сезон. g: поля формы из home.js
+  team(g) {
+    const body = mk('div', 'ng__body ng__edit');
+    const key = g.t ? 'team:' + g.t.id : null;
+    const src = g.imgBlob ? g.imgUrl : (!g.imgRemove && key ? Images.url(key) : null);
+    const logo = mk('button', 'ng__logo');
+    const pic = mk('div', 'team-card__logo', src ? '' : (g.name.trim()[0] || '?').toUpperCase());
+    if (src) {
+      pic.classList.add('img', 'img--logo');
+      pic.style.backgroundImage = 'url("' + src + '")';
+    }
+    logo.append(pic, Icon.span('ng__plus', 'plus'));
+    logo.addEventListener('click', () => this.photoSheet(g, !!src, 256, 'imgLogo'));
+    const name = mk('input', 'ng__name');
+    name.value = g.name;
+    name.placeholder = I18N.t('teamName');
+    name.addEventListener('input', () => { g.name = name.value; });
+
+    const group = mk('div', 'ng__group');
+    [['leagueName', 'league'], ['seasonName', 'season']].forEach(([label, field]) => {
+      const row = mk('label', 'ng__row');
+      const f = mk('input', 'ng__input');
+      f.value = g[field];
+      f.addEventListener('input', () => { g[field] = f.value; });
+      row.append(mk('span', '', I18N.t(label)), f);
+      group.appendChild(row);
+    });
+    body.append(logo, name, group);
+    return body;
+  },
+
+  // «Состав»: карточки игроков с фото, по номерам
+  roster(teamId, back) {
+    const grid = mk('div', 'cards ng__grid');
+    Team.sorted().forEach(p => {
+      const c = this.face(Team.team, p, '');
+      c.addEventListener('click', () => Profile.open(teamId, p.id));
+      grid.appendChild(c);
+    });
+    const add = mk('button', 'ng__card ng__card--empty');
+    add.append(Icon.el('plus'), mk('span', '', I18N.t('addPlayer')));
+    add.addEventListener('click', () => Team.editPlayer(null, back));
+    grid.appendChild(add);
+    return grid;
+  },
+
+  // Список переходов строками: [[название, действие]]
+  menu(items) {
+    const group = mk('div', 'ng__group ng__menu');
+    items.forEach(([text, fn]) => {
+      const b = mk('button', 'ng__row');
+      const arrow = Icon.span('ng__arrow', 'chevron-right');
+      b.append(mk('span', '', text), arrow);
+      b.addEventListener('click', fn);
+      group.appendChild(b);
+    });
+    return group;
+  },
+
   // «Изменить матч»: тот же вид, что у «Новой игры». g: поля формы из home.js
   match(g, teamId) {
     const body = mk('div', 'ng__body ng__edit');
