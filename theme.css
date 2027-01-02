@@ -1371,7 +1371,7 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 
 
 /* ---------- Экран матча: квадратные «стеклянные» кнопки и крупный счёт ---------- */
-#screenGame .round { width: clamp(78px, 13vw, 116px); height: clamp(72px, 23vh, 96px); border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.22); background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); font-size: 18px; font-weight: 700; }
+#screenGame .round { width: clamp(64px, 11vw, 100px); height: clamp(56px, 19vh, 82px); border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.22); background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); font-size: 18px; font-weight: 700; }
 #screenGame .shots .round { font-size: 22px; }
 #screenGame .round--hit { border-color: color-mix(in srgb, var(--color-hit) 80%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--color-hit) 55%, transparent), color-mix(in srgb, var(--color-hit) 16%, transparent) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 10px color-mix(in srgb, var(--color-hit) 30%, transparent); }
 #screenGame .round--miss { border-color: color-mix(in srgb, var(--color-miss) 80%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--color-miss) 55%, transparent), color-mix(in srgb, var(--color-miss) 16%, transparent) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 10px color-mix(in srgb, var(--color-miss) 30%, transparent); }
@@ -1379,3 +1379,19 @@ button.ln-frow:active { background: var(--color-btn-active-bg); }
 #screenGame .g .btn { border-radius: 14px; font-weight: 700; }
 #screenGame .board__score { font-size: clamp(34px, 11vh, 48px); }
 #screenGame .board__name { font-size: 18px; font-weight: 700; }
+
+
+/* ---------- Лента действий: прокрутка и вспышка нового ---------- */
+#screenGame .log { min-height: 0; overflow-y: auto; justify-content: flex-start; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#screenGame .log > * { flex: none; }
+.log__item--new { border-radius: 10px; animation: log-flash 1.2s ease-out; }
+@keyframes log-flash {
+  0%, 35% { background: rgba(255, 255, 255, 0.14); box-shadow: 0 0 12px rgba(255, 255, 255, 0.55), inset 0 0 8px rgba(255, 255, 255, 0.35); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+
+/* ---------- Фильтр матчей рядом с лигами ---------- */
+.lf__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.lf__top .lf__chips { min-width: 0; }
+.lf__match { flex: none; margin-left: auto; white-space: nowrap; }

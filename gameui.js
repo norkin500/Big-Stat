@@ -145,9 +145,9 @@ const GameUI = {
     this.r.clock.classList.toggle('timer--running', Game.running);
   },
 
-  // Последние действия, новые сверху
   renderLog() {
     const log = this.r.log;
+    const keep = log.scrollTop;
     log.innerHTML = '';
     if (Game.pendingPass) {                          // пас ждёт броска
       const pp = Team.player(Game.pendingPass.playerId);
@@ -156,11 +156,17 @@ const GameUI = {
         mk('div', '', pp ? '#' + pp.num + ' ' + Team.shortName(pp) : ''),
         mk('div', 'log__dim', I18N.t('passWait')));
       log.appendChild(wait);
-    }    
-    const ev = Game.events;
-    for (let i = ev.length - 1; i >= Math.max(0, ev.length - 8); i--) {
-      log.appendChild(this.logItem(ev, i));
     }
+    const ev = Game.events;
+    for (let i = ev.length - 1; i >= 0; i--) log.appendChild(this.logItem(ev, i));
+
+    // Новое действие: лента наверх и вспышка. Иначе прокрутка остаётся на месте
+    const newest = ev.length ? ev[ev.length - 1].id : 0;
+    const added = this.logGame === Game.id && newest > this.logLast;
+    this.logGame = Game.id;
+    this.logLast = newest;
+    if (added && log.firstChild) log.firstChild.classList.add('log__item--new');
+    log.scrollTop = added ? 0 : keep;
   },
 
   logItem(ev, i) {
@@ -260,7 +266,7 @@ const GameUI = {
   startFlow(pts, made) {
     Game.sync();                                     // время запоминается в момент нажатия кнопки
     this.flow = { pts: pts, made: made, team: null, playerId: null, done: false, clockMs: Math.round(Game.clockMs) };
-    this.showPlayers();
+    if (!Smart.shot(this)) this.showPlayers();
   },
 
   showOverlay(node) {
@@ -285,7 +291,7 @@ const GameUI = {
     box.appendChild(mk('div', 'flow__title', I18N.t('pickPlayer', { action: f.pts + 'pt ' + res })));
 
     const cards = mk('div', 'cards');
-    Team.sorted().filter(p => Game.onCourt.includes(p.id)).forEach(p => {
+    Team.sorted().filter(p => Game.onCourt.includes(p.id) && p.id !== f.skip).forEach(p => {
       const c = this.playerCard(p);
       c.addEventListener('click', () => this.pickShooter('us', p.id));
       cards.appendChild(c);
@@ -293,7 +299,7 @@ const GameUI = {
     const opp = mk('button', 'card card--opp');
     opp.append(Images.oppLogo(Team.oppName, false, Team.oppDisplay()), mk('span', 'card__name', Team.oppDisplay()));
     opp.addEventListener('click', () => this.pickShooter('opp', null));
-    cards.appendChild(opp);
+    if (!f.usOnly) cards.appendChild(opp);
 
     const cancel = mk('button', 'btn flow__cancel', I18N.t('cancel'));
     cancel.addEventListener('click', () => this.closeFlow());
@@ -424,9 +430,23 @@ const GameUI = {
     return c;
   },
 
+  // После промаха: подбор в защите берёт другая команда, в нападении та же. null: промаха не было
+  reboundSide(kind) {
+    for (let i = Game.events.length - 1; i >= 0; i--) {
+      const e = Game.events[i];
+      if (e.type === 'rebound' || e.type === 'turnover' || e.type === 'steal') return null;
+      if (e.type !== 'shot') continue;
+      if (e.made) return null;
+      return kind === 'def' ? (e.team === 'us' ? 'opp' : 'us') : e.team;
+    }
+    return null;
+  },
+
   // Действие -> карточка игрока (и соперника, если opp) -> запись
   startAction(a) {
     this.flow = { action: a };
+    const side = a.type === 'rebound' ? this.reboundSide(a.kind) : null;   // чей подбор, если был промах
+    if (side === 'opp') { this.recordAction(a, 'opp', null); return; }    
     const box = mk('div', 'flow');
     box.appendChild(mk('div', 'flow__title', I18N.t('pickPlayer', { action: this.actLabel(a.key) })));
     const cards = mk('div', 'cards');
@@ -435,7 +455,7 @@ const GameUI = {
       c.addEventListener('click', () => this.recordAction(a, 'us', p.id));
       cards.appendChild(c);
     });
-    if (a.opp) {
+    if (a.opp && side !== 'us') {
       const opp = mk('button', 'card card--opp');
       const nm = Team.oppDisplay();
       opp.appendChild(mk('span', 'card__name', a.type === 'pass' ? this.actLabel('actAst') + '\n' + nm : nm));   // у соперника «пас» это сразу ассист
@@ -462,8 +482,10 @@ const GameUI = {
     }
     const data = { team: team, playerId: id };
     if (a.kind) data.kind = a.kind;
+    if (Smart.duplicate(a, team)) { this.closeFlow(); return; }
     Game.addEvent(a.type, data);
     this.closeFlow();
+    Smart.after(this, a, team);
   },
 
   // Замена: слева площадка, справа скамейка, «Готово» закрывает
@@ -483,7 +505,7 @@ const GameUI = {
       clockMs: f.clockMs,
       team: f.team,
       playerId: f.playerId,
-      pts: f.pts,
+      pts: f.byPoint && p ? Smart.ptsAt(p) : f.pts,
       made: f.made,
       x: p ? Math.round(p.x * 10000) / 10000 : null,
       y: p ? Math.round(p.y * 10000) / 10000 : null

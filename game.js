@@ -154,6 +154,7 @@ const Game = {
     }
     if (!this.events.length) return;
     const e = this.events.pop();
+    if (e.auto && this.events.length) this.events.pop();   // потеря от перехвата отменяется вместе с ним    
     if (e.type === 'sub') {
       const i = this.onCourt.indexOf(e.inId);
       if (i >= 0) this.onCourt[i] = e.outId;

@@ -49,7 +49,8 @@ const Zones = {
 
   // Все броски 2pt и 3pt обеих команд в матчах выбранной лиги
   allShots(teamId) {
-    return [].concat(...Games.byTeam(teamId).filter(r => r.status === 'done')
+    const lg = LeagueFilter.leagueTest(teamId);      // среднее не зависит от фильтра матчей
+    return [].concat(...Games.byTeam(teamId, true).filter(r => r.status === 'done' && (!lg || lg(r)))
       .map(r => r.events.filter(e => e.type === 'shot' && e.pts !== 1)));
   },
 
